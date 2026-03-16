@@ -1,0 +1,47 @@
+from datetime import datetime
+from sqlalchemy import (
+    BigInteger,
+    String,
+    DateTime,
+    func
+)
+
+from sqlalchemy.orm import (
+    DeclarativeBase,
+    Mapped,
+    mapped_column
+)
+
+
+class Table(DeclarativeBase):
+    """Базовый класс для создания таблиц в бд через наследование"""
+    ...
+
+
+class PleaTypeTable(Table):
+    """Хранит типы заявок: сантехник, электрик и тд"""
+    __tablename__ = "plea_types"
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
+    name: Mapped[str] = mapped_column(String, unique=True)
+
+
+class PleaStatusesTable(Table):
+    """Хранит возможные состояния заявок"""
+    __tablename__ = "plea_statuses"
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
+    name: Mapped[str] = mapped_column(String, unique=True)
+
+
+class PleaTable(Table):
+    """Хранит непосредственно сами заявки"""
+    __tablename__ = "plea"
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
+    user_id: Mapped[int] = mapped_column(BigInteger)
+    plea_type: Mapped[int] = mapped_column(BigInteger)
+    text: Mapped[str] = mapped_column(String)
+    status: Mapped[int] = mapped_column(BigInteger)
+    dateupd: Mapped[datetime] = mapped_column(DateTime, default=func.now)
+

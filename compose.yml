@@ -1,0 +1,33 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15.17
+    container_name: plea_database
+    environment:
+      POSTGRES_DB: plea_database
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: container
+    ports:
+      - "5400:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    restart: unless-stopped
+
+  plea:
+    build:
+      context: .
+      dockerfile: plea/Dockerfile
+    container_name: plea_app
+    depends_on:
+      - postgres
+    environment:
+      DATABASE_URL: postgresql+asyncpg://postgres:container@postgres:5432/plea_database
+      HOST: localhost
+      PORT: 8000
+
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+
