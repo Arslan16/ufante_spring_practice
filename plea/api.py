@@ -5,7 +5,7 @@ from fastapi.responses import JSONResponse
 from sqlalchemy import RowMapping
 
 from .dependencies import get_plea_manager, authenticate_user
-from .database_utils.plea import PleaManager
+from .database_utils import PleaManager
 from .schemas import CreatePlea
 
 

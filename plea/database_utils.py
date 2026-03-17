@@ -4,7 +4,7 @@ from sqlalchemy import select, insert, RowMapping
 from sqlalchemy.sql import Select, Insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from ..models import PleaTable, PleaTypeTable
+from .models import PleaTable, PleaTypeTable
 
 
 class PleaManager:

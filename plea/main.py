@@ -41,10 +41,10 @@ app.include_router(api_rt)
 
 if __name__ == '__main__':
     logging.basicConfig(level=logging.INFO, stream=sys.stdout)
-    if HOST == "localhost":
-        uvicorn.run(app, host=HOST, port=int(PORT))
-    else:
-        uvicorn.run(app, host=HOST, port=int(PORT),
-            ssl_keyfile=f"/etc/letsencrypt/live/{HOST}/privkey.pem",
-            ssl_certfile=f"/etc/letsencrypt/live/{HOST}/fullchain.pem"
-        )
+    # if HOST == "localhost":
+    uvicorn.run(app, host=HOST, port=int(PORT))
+    # else:
+    #     uvicorn.run(app, host=HOST, port=int(PORT),
+    #         ssl_keyfile=f"/etc/letsencrypt/live/{HOST}/privkey.pem",
+    #         ssl_certfile=f"/etc/letsencrypt/live/{HOST}/fullchain.pem"
+    #     )

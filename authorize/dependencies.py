@@ -1,0 +1,60 @@
+import jwt
+import jwt.exceptions
+
+from collections.abc import AsyncGenerator
+from typing import Any
+
+from fastapi import Request, Depends
+from fastapi.exceptions import HTTPException
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from .config import FASTAPI_ASYNC_SESSIONMAKER
+from .database_utils import UsersManager
+from .utils import decode_access_token
+
+
+def get_current_user(request: Request):
+    """
+    Получает id текущего пользователя из JWT токена в cookie
+    """
+    token = request.cookies.get("access_token")
+    if not token:
+        raise HTTPException(
+            status_code=400,
+            detail="Missing token"
+        )
+
+    try:
+        payload = decode_access_token(token)
+        user_id = payload.get("sub")
+        if user_id is None:
+            raise HTTPException(
+                status_code=401,
+                detail="Invalid token"
+            )
+        return user_id
+    except jwt.exceptions.JWTException as exc:
+        raise HTTPException(
+            status_code=401,
+            detail="Invalid token"
+        ) from exc
+
+
+async def async_session_generator() -> AsyncGenerator[Any, Any]:
+    "Генератор сессии с базой данных. Одна сессия на 1 запрос"
+    async with FASTAPI_ASYNC_SESSIONMAKER() as session:
+        yield session
+
+
+async def get_users_manager(
+    session: AsyncSession = Depends(async_session_generator)
+) -> AsyncGenerator[UsersManager, None]:
+    manager = UsersManager(session)
+    try:
+        yield manager
+        await session.commit()   # фиксируем все изменения
+    except Exception:
+        await session.rollback() # откатываем при ошибке
+        raise
+    finally:
+        await session.close()

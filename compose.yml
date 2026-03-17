@@ -1,17 +1,45 @@
 version: '3.8'
 
 services:
-  postgres:
+  authorize_database:
+    image: postgres:15.17
+    container_name: authorize_database
+    environment:
+      POSTGRES_DB: authorize_database
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: authorize_database
+    ports:
+      - "5410:5432"
+    volumes:
+      - authorize_postgres_data:/var/lib/postgresql/data
+    restart: unless-stopped
+
+  authorize_app:
+    build:
+      context: .
+      dockerfile: authorize/Dockerfile
+    container_name: authorize_app
+    depends_on:
+      - authorize_database
+    environment:
+      DATABASE_URL: postgresql+asyncpg://postgres:authorize_database@authorize_database:5432/authorize_database
+      HOST: 0.0.0.0
+      PORT: 8100
+    ports:
+      - "8100:8100"
+    restart: unless-stopped
+
+  plea_database:
     image: postgres:15.17
     container_name: plea_database
     environment:
       POSTGRES_DB: plea_database
       POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: container
+      POSTGRES_PASSWORD: plea_database
     ports:
       - "5400:5432"
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      - plea_postgres_data:/var/lib/postgresql/data
     restart: unless-stopped
 
   plea:
@@ -20,14 +48,17 @@ services:
       dockerfile: plea/Dockerfile
     container_name: plea_app
     depends_on:
-      - postgres
+      - plea_database
+      - authorize_app
     environment:
-      DATABASE_URL: postgresql+asyncpg://postgres:container@postgres:5432/plea_database
-      HOST: localhost
+      DATABASE_URL: postgresql+asyncpg://postgres:plea_database@plea_database:5432/plea_database
+      HOST: 0.0.0.0
       PORT: 8000
-
+      AUTHORIZE_SERVICE_URL: 
+    ports:
+      - "8000:8000"
     restart: unless-stopped
 
 volumes:
-  postgres_data:
-
+  authorize_postgres_data:
+  plea_postgres_data:

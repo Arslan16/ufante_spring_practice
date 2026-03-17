@@ -34,3 +34,7 @@ PORT: int = int(os.getenv("PORT", "8000"))
 
 FASTAPI_ASYNC_SESSIONMAKER = async_sessionmaker(ASYNC_ENGINE, expire_on_commit=False)
 "Специализированная для FastAPI асинхронная фабрика сессий БД. При вызове создает сессию"
+
+AUTHORIZE_SERVICE_URL: str = os.getenv("AUTHORIZE_SERVICE_URL", "http://authorize_app:8100")
+
+

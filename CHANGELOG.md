@@ -15,3 +15,19 @@
 13. В `plea.schemas` описал pydantic модель для создания заявки - `CreatePlea`
 14. В корне проекта создал `compose.yml` в котором описал контейнер базы данных для сервиса заявок и контейнер для самого сервиса заявок
 15. В корне проекта создал файлы `recreate` и `start` - скрипты для быстрого запуска проекта
+
+
+## 17.03.2026 12:54
+
+Сервис авторизации назвал - `authorize`. Модуль `core` оставил для общих функций
+
+1. В `authorize.main` создал простейший lifespan для запуска FastAPI и создания таблиц, подключения `api_rt`
+2. В `authorize.config` создал `engine` и `sessionmaker`
+3. В `authorize.database_utils` описал `UsersManager` с методами `is_user_exists`, `create_user`, `is_password_correct`, `get_user_id`
+4. В `authorize.dependencies` описал зависимость `get_current_user` для проверки `jwt` токена и получения `user_id`
+5. В `authorize.dependencies` описал зависимость `get_users_manager` - создание менеджера пользователей на каждый запрос
+6. В `authorize.models` описал таблицу `users`
+7. В `authorize.schemas` описал модели для регистрации пользователя и проверки логина - `LoginDataModel`
+8. В `authorize.utils` создал методы `create_access_token` и `decode_access_token` для работы с `jwt`
+9. В `plea` папку `database_utils` превратил в файл `database_utils.py`
+10. В `plea.dependencies` реализовал метод `authenticate_user` но не тестировал
