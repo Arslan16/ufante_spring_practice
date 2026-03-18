@@ -1,0 +1,41 @@
+import logging
+import sys
+import uvicorn
+
+from fastapi import FastAPI, Request
+from fastapi.responses import RedirectResponse
+
+from .handlers import client_rt
+from .config import HOST, PORT, PROJECT_NAME, STATIC_FILES
+
+
+app: FastAPI = FastAPI(
+    root_path=f"/{PROJECT_NAME}",
+    docs_url=None,
+    redoc_url=None,
+    openapi_url=None
+)
+"Главное приложений FastAPI"
+
+app.mount("/static", STATIC_FILES, "static")
+app.include_router(client_rt)
+
+
+@app.exception_handler(400)
+async def bad_response_handler(request: Request, exc: Exception):
+    return RedirectResponse("/login", 307)
+
+@app.exception_handler(401)
+async def unauthorized_response_handler(request: Request, exc: Exception):
+    return RedirectResponse("/login", 307)
+
+
+if __name__ == '__main__':
+    logging.basicConfig(level=logging.INFO, stream=sys.stdout)
+    # if HOST == "localhost":
+    uvicorn.run(app, host=HOST, port=int(PORT))
+    # else:
+    #     uvicorn.run(app, host=HOST, port=int(PORT),
+    #         ssl_keyfile=f"/etc/letsencrypt/live/{HOST}/privkey.pem",
+    #         ssl_certfile=f"/etc/letsencrypt/live/{HOST}/fullchain.pem"
+    #     )

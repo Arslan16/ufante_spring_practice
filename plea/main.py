@@ -8,7 +8,7 @@ from sqlalchemy.ext.asyncio import close_all_sessions
 
 from .api import api_rt
 from .models import Table
-from .config import ASYNC_ENGINE, HOST, PORT, PROJECT_NAME, STATIC_FILES
+from .config import ASYNC_ENGINE, HOST, PORT, PROJECT_NAME
 
 
 @asynccontextmanager
@@ -35,7 +35,6 @@ app: FastAPI = FastAPI(
 )
 "Главное приложений FastAPI"
 
-app.mount("/static", STATIC_FILES, "static")
 app.include_router(api_rt)
 
 

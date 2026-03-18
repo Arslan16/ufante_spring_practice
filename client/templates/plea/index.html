@@ -1,0 +1,14 @@
+<div class="stage">
+    <div class="card">
+        <div>
+            <button class="btn" id="newplea_btn">Новая заявка</button>
+        </div>
+        {% for plea in pleas %}
+            <div class="single-plea">
+                <p>Тип: {{ plea.plea_type }}</p>
+                <p>Адрес: {{ plea.address }}</p>
+                <p>Статус: {{ plea.status }}</p>
+            </div>
+        {% endfor %}
+    </div>
+</div>

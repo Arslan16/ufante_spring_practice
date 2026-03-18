@@ -25,14 +25,13 @@ class PleaManager:
             Sequence[RowMapping] - список заявок
         """
         try:
-            with self.session.begin():
-                stmt: Select = select(
-                    PleaTable
-                ).where(
-                    PleaTable.user_id == user_id
-                )
-                result = await self.session.execute(stmt)
-                return result.mappings().all()
+            stmt: Select = select(
+                PleaTable
+            ).where(
+                PleaTable.user_id == user_id
+            )
+            result = await self.session.execute(stmt)
+            return result.mappings().all()
         except Exception as exc:
             print(exc)
             return []
@@ -51,13 +50,12 @@ class PleaManager:
             plea_id (int | None): Идентификатор типа, если он существует
         """
         try:
-            with self.session.begin():
-                stmt: Select = select(
-                    PleaTypeTable.id
-                ).where(
-                    PleaTypeTable.name == plea_type
-                )
-                return await self.session.scalar(stmt)
+            stmt: Select = select(
+                PleaTypeTable.id
+            ).where(
+                PleaTypeTable.name == plea_type
+            )
+            return await self.session.scalar(stmt)
         except Exception as exc:
             print(exc)
 
@@ -81,15 +79,24 @@ class PleaManager:
             plea_id (int | None): Идентификатор новой заявки, если создано успешно
         """
         try:
-            with self.session.begin():
-                stmt: Insert = insert(
-                    PleaTable
-                ).values(
-                    user_id=user_id,
-                    plea_type=plea_type_id,
-                    status=plea_status_id,
-                    text=text
-                ).returning(PleaTable.id)
-                return await self.session.scalar(stmt)
+            stmt: Insert = insert(
+                PleaTable
+            ).values(
+                user_id=user_id,
+                plea_type=plea_type_id,
+                status=plea_status_id,
+                text=text
+            ).returning(PleaTable.id)
+            return await self.session.scalar(stmt)
         except Exception as exc:
             print(exc)
+
+    async def get_plea_types(self) -> list[str]:
+        try:
+            stmt: Select = select(
+                PleaTypeTable.name
+            )
+            return await self.session.scalars(stmt)
+        except Exception as exc:
+            print(exc)
+            return []

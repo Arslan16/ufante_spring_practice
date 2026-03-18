@@ -4,7 +4,8 @@ from fastapi import APIRouter, Depends
 from fastapi.responses import JSONResponse
 from sqlalchemy import RowMapping
 
-from .dependencies import get_plea_manager, authenticate_user
+from core.dependencies import authenticate_user
+from .dependencies import get_plea_manager
 from .database_utils import PleaManager
 from .schemas import CreatePlea
 
@@ -57,3 +58,12 @@ async def create_plea(
     if isinstance(plea_id, int):
         return JSONResponse({"ok": True, "id": plea_id})
     return JSONResponse({"ok": False}, 500)
+
+
+@api_rt.get("/types")
+async def types_get_handler(
+    user_id: int = Depends(authenticate_user),
+    manager: PleaManager = Depends(get_plea_manager)
+):
+    plea_types: list[str] = await manager.get_plea_types()
+    return JSONResponse({"types": list(plea_types)})

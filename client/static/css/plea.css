@@ -1,0 +1,60 @@
+/* Изменяем stage — прижимаем контент к верху */
+.stage {
+    min-height: 100vh;
+    display: flex;
+    align-items: flex-start;   /* вместо center */
+    justify-content: center;
+    padding: 40px 20px;
+    box-sizing: border-box;
+}
+
+/* Карточка — ширина как у навбара, убираем скролл (если не нужен) */
+.card {
+    max-width: 80%;            /* как у nav-bar */
+    width: 100%;
+    margin: 0 auto;            /* центрируем */
+    overflow: visible;         /* или уберите overflow если не нужен */
+    min-height: auto;          /* убираем ограничение высоты */
+}
+
+/* Горизонтальные кнопки внутри карточки */
+.card ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    justify-content: flex-start;
+}
+
+.card li {
+    background-color: #e2e8f0;  /* чуть серее, чем #f4f5f6 */
+    color: #0b1220;
+    font-weight: 500;
+    padding: 10px 20px;
+    border-radius: 40px;        /* скруглённые кнопки */
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+    border: 1px solid rgba(12, 12, 12, 0.06);
+    white-space: nowrap;        /* текст не переносится */
+}
+
+.card li:hover {
+    background-color: #cbd5e1;  /* чуть темнее при наведении */
+}
+
+.single-plea {
+    background-color: #e2e8f0;
+}
+
+.newplea-splitter {
+    display: flex;
+}
+
+
+.newplea-workzone {
+    width: 100%;
+    justify-content: center;
+    text-align: center;
+}

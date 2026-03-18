@@ -41,6 +41,7 @@ class PleaTable(Table):
     id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
     user_id: Mapped[int] = mapped_column(BigInteger)
     plea_type: Mapped[int] = mapped_column(BigInteger)
+    adress: Mapped[str] = mapped_column(String)
     text: Mapped[str] = mapped_column(String)
     status: Mapped[int] = mapped_column(BigInteger)
     dateupd: Mapped[datetime] = mapped_column(DateTime, default=func.now)

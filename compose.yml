@@ -54,9 +54,25 @@ services:
       DATABASE_URL: postgresql+asyncpg://postgres:plea_database@plea_database:5432/plea_database
       HOST: 0.0.0.0
       PORT: 8000
-      AUTHORIZE_SERVICE_URL: 
+      AUTHORIZE_SERVICE_URL: http://authorize_app:8100
     ports:
       - "8000:8000"
+    restart: unless-stopped
+
+  client:
+    build:
+      context: .
+      dockerfile: client/Dockerfile
+    container_name: client_app
+    depends_on:
+      - authorize_app
+    environment:
+      HOST: 0.0.0.0
+      PORT: 8200
+      AUTHORIZE_SERVICE_URL: http://authorize_app:8100
+      PLEA_SERVICE_URL: http://plea_app:8000
+    ports:
+      - "8200:8200"
     restart: unless-stopped
 
 volumes:

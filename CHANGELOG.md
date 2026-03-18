@@ -31,3 +31,22 @@
 8. В `authorize.utils` создал методы `create_access_token` и `decode_access_token` для работы с `jwt`
 9. В `plea` папку `database_utils` превратил в файл `database_utils.py`
 10. В `plea.dependencies` реализовал метод `authenticate_user` но не тестировал
+
+
+## 18.03.2026 14:32
+
+1. В `plea.api` добавил `endpoint` - `/types` для получения типов возможных заявок
+2. В `plea.config` удалил `STATIC_FILES` и `TEMPLATES`, `AUTHORIZE_URL`
+3. В `plea.dependencies` в `get_plea_manager` добавил  `commit`
+4. В `plea.database_utils` убрал `session.begin` - commit перенес (см. пункт 3)
+5. В `plea.main` убрал добавление `/static` 
+6. В `plea.models` добавил поле `adress` к таблице `plea`
+7. В `client.main` создал простейший lifespan для запуска FastAPI и создания таблиц, подключения ` client_rt`
+8. В `client.static` и `client.templates` добавил html страницы и стили и js к ним
+9. В `client.config` написал создание StaticFiles и Jinja2Templates для FastAPI, извлечение переменных окружения 
+10. В `client.handlers` описал `endpoint` `/login` - выдачу страницы логина и проверку авторизации через запрос к сервису авторизации
+11. В `client.handlers` описал `endpoint` `/` - выдачу главное страницы клиента с проверкой авторизации через запрос к сервису авторизации
+12. В `client.handlers` описал `endpoint`- `/plea` и `/newplea` - выдачу страницы заявок и заготовку для страницы создания заявок (через запрос к сервису заявок)
+13. В `client.handlers` описал `endpoint` - `registration` для регистрации с отправкой запроса в сервис авторизации
+14. В `client.utils` описал функцию `transfer_cookie` для передачи `cookie` от одного запроса другому
+15. В `core.dependencies` перенес зависимость `authenticate_user`
