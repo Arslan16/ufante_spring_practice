@@ -4,7 +4,7 @@ from sqlalchemy import select, insert, RowMapping
 from sqlalchemy.sql import Select, Insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from .models import PleaTable, PleaTypeTable
+from .models import PleaTable, PleaTypeTable, DICT_TRANSLATIONS
 
 
 class PleaManager:
@@ -97,6 +97,22 @@ class PleaManager:
                 PleaTypeTable.name
             )
             return await self.session.scalars(stmt)
+        except Exception as exc:
+            print(exc)
+            return []
+
+    def get_plea_type_fields(self) -> list[str]:
+        """
+        Извлекает необходимые поля для заполнения заявки
+
+        Returns:
+            result (list[str]): Список необходимых полей
+        """
+        try:
+            return [
+                DICT_TRANSLATIONS[PleaTable.adress.name],
+                DICT_TRANSLATIONS[PleaTable.text.name]
+            ]
         except Exception as exc:
             print(exc)
             return []

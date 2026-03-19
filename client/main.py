@@ -5,7 +5,7 @@ import uvicorn
 from fastapi import FastAPI, Request
 from fastapi.responses import RedirectResponse
 
-from .handlers import client_rt
+from .handlers import client_rt, unauth_client_rt
 from .config import HOST, PORT, PROJECT_NAME, STATIC_FILES
 
 
@@ -19,6 +19,7 @@ app: FastAPI = FastAPI(
 
 app.mount("/static", STATIC_FILES, "static")
 app.include_router(client_rt)
+app.include_router(unauth_client_rt)
 
 
 @app.exception_handler(400)

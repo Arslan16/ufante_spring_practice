@@ -50,3 +50,14 @@
 13. В `client.handlers` описал `endpoint` - `registration` для регистрации с отправкой запроса в сервис авторизации
 14. В `client.utils` описал функцию `transfer_cookie` для передачи `cookie` от одного запроса другому
 15. В `core.dependencies` перенес зависимость `authenticate_user`
+
+
+## 19.03.2026 11:59
+
+1. Разделили `client.handlers` на 2 файла в новой папке `handlers` - `auth_client_handlers.py` и `unauth_client_handlres.py`
+2. В `client.handlers.auth_client_handlers` добавил метод `plea_fields_post_handler` -  делает запрос к сервису заявок и получает необходимые для заполнения поля заявки
+3. Добавил в `client.templates.plea` файл `fillingout.html` - содержит поля необходимые для заполнения заявки
+4. Создал `client.schemas` и добавил туда `PleaType` - модель для получения типа заявки
+5. В `plea.api` создал `endpoint` `/type_fields` - для получения полей необходимых для заполнения
+6. В `plea.database_utils` создал метод `plea_fields_post_handler` который возвращает список полей с русскими названиями для заполнения
+7. В `plea.models` создал словарь `DICT_TRANSLATIONS` для переводов полей базы данных на русский язык и обратно

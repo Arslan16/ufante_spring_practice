@@ -1,8 +1,9 @@
 <div class="stage">
-    <div class="card">
-        <div>
+    <div class="card plea">
+        <div id="newplea_btn_div">
             <button class="btn" id="newplea_btn">Новая заявка</button>
         </div>
+        <hr>
         {% for plea in pleas %}
             <div class="single-plea">
                 <p>Тип: {{ plea.plea_type }}</p>

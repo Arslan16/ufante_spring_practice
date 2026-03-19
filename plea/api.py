@@ -46,6 +46,7 @@ async def create_plea(
     Обрабатывает POST запрос на создание заявки от пользователя
 
     Args:
+        plea_info (CreatePlea): Информация о заявке
         user_id (int): проверка авторизации у сервиса авторизации.
         manager (PleaManager): Менеджер для управления заявками
 
@@ -65,5 +66,35 @@ async def types_get_handler(
     user_id: int = Depends(authenticate_user),
     manager: PleaManager = Depends(get_plea_manager)
 ):
+    """
+    Обрабатывает GET запрос на получение возможных типов заявок (Сантехник, электрик и тд.)
+
+    Args:
+        user_id (int): проверка авторизации у сервиса авторизации.
+        manager (PleaManager): Менеджер для управления заявками
+
+    Returns:
+        JSONResponse:
+            - {"types": list[str]} - список возможных типов
+    """
     plea_types: list[str] = await manager.get_plea_types()
     return JSONResponse({"types": list(plea_types)})
+
+
+@api_rt.get("/type_fields")
+async def type_fields_get_handler(
+    user_id: int = Depends(authenticate_user),
+    manager: PleaManager = Depends(get_plea_manager)
+):
+    """
+    Обрабатывает GET запрос на получение полей, необходимых для заполнения на конкретный тип заявки
+
+    Args:
+        user_id (int): проверка авторизации у сервиса авторизации.
+        manager (PleaManager): Менеджер для управления заявками
+    Returns:
+        JSONResponse:
+            - {"types": list[str]} - список возможных типов
+    """
+    type_fields: list[str] = manager.get_plea_type_fields()
+    return JSONResponse(content={"type_fields": type_fields}, status_code=200)

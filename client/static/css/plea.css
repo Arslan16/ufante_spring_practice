@@ -44,6 +44,13 @@
     background-color: #cbd5e1;  /* чуть темнее при наведении */
 }
 
+.plea {
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+    min-height: 100vh;
+}
+
 .single-plea {
     background-color: #e2e8f0;
 }
@@ -53,8 +60,57 @@
 }
 
 
-.newplea-workzone {
-    width: 100%;
-    justify-content: center;
-    text-align: center;
+#newplea_btn_div {
+    display: flex;
+    justify-content: flex-end;
+    padding-bottom: inherit;
 }
+
+hr {
+    color: black;
+    width: 100%;
+}
+
+#newplea-workzone {
+    width: 100%;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 16px 24px;
+    align-items: start;
+    margin-top: 20px;
+    padding-left: 7vh;
+}
+
+.field-textarea-pair {
+    display: contents;
+}
+
+.field-textarea-pair > label {
+    grid-column: 1;
+    white-space: nowrap;          /* не переносить текст */
+    font-weight: 500;
+    color: #344054;
+    line-height: 1.4;
+    padding-top: 10px;            /* вертикальное выравнивание с textarea */
+    padding-left: 8px;             /* отступ слева, чтобы текст не прилипал к краю */
+    /* justify-self по умолчанию start – текст слева */
+}
+
+.field-textarea-pair > textarea {
+    grid-column: 2;
+    width: 100%;
+    box-sizing: border-box;
+    resize: vertical;
+    height: calc(1.5em + 20px);   /* 1.5em — line-height, 20px — вертикальный padding (10px сверху + 10px снизу) */
+    min-height: calc(1.5em + 20px); /* запрещаем сжиматься меньше одной строки */
+}
+
+#send_plea_btn_div {
+    grid-column: 1 / -1;        /* растянуть на всю ширину грида (обе колонки) */
+    width: 100%;                 /* для надёжности */
+}
+
+#send_plea_btn {
+    width: 100%;                 /* кнопка занимает всю ширину родителя */
+}
+

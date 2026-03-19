@@ -46,3 +46,14 @@ class PleaTable(Table):
     status: Mapped[int] = mapped_column(BigInteger)
     dateupd: Mapped[datetime] = mapped_column(DateTime, default=func.now)
 
+
+DICT_TRANSLATIONS: dict[str: str] = {
+    "id": "Идентификатор",
+    "user_id": "Идентификатор пользователя",
+    "plea_type": "Тип заявки",
+    "adress": "Адрес",
+    "text": "Текст заявки",
+    "status": "Статус заявки",
+    "dateupd": "Дата создания"
+}
+"""Словарь переводов для UI чтобы не выводить названия полей базы данных"""
