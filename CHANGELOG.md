@@ -61,3 +61,15 @@
 5. В `plea.api` создал `endpoint` `/type_fields` - для получения полей необходимых для заполнения
 6. В `plea.database_utils` создал метод `plea_fields_post_handler` который возвращает список полей с русскими названиями для заполнения
 7. В `plea.models` создал словарь `DICT_TRANSLATIONS` для переводов полей базы данных на русский язык и обратно
+
+
+## 19.03.2026 15:27
+
+1. В `core.config` добавил `limiter` и `RATE_LIMIT` для ограничения запросов к API
+2. В `authorize.api` добавил `limiter` для `endpoint`  `/check`
+3. В `client.handlers.auth_client_handlers` реализовал enpoint `/create_plea`
+4. В `client.handlers.auth_client_handlers` везде добавил `limiter`
+5. В `client.main` и `authorize.main` `plea.main` добавил `SlowAPIMiddleware`
+6. В `plea.api` доработал `endpoint` `/create` - добавил определение id статуса, передачу адреса при создании
+7. В `plea.database_utils` создал метод `get_status_id` и доработал метод `get_list` - стал делать `join` по 3 таблицам и перевод `datetime` в `str`
+8. В `plea.schemas` сделал возможным передачу русских полей и их перевод прямо в модели

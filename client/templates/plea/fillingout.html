@@ -1,6 +1,6 @@
 <div class="field-textarea-pair">
-    <label>Тип: </label>
-    <textarea readonly>{{ plea_type }}</textarea>
+    <label>{{ plea_type_name }}</label>
+    <textarea readonly>{{ plea_type_value }}</textarea>
 </div>
 {% for field in type_fields %}
     <div class="field-textarea-pair">
@@ -9,5 +9,5 @@
     </div>
 {% endfor %}
 <div id="send_plea_btn_div">
-    <button class="btn" id="send_plea_btn">Отправить заявку</button>
+    <button class="btn" id="send_plea_btn" onclick="createPleaClick()">Отправить заявку</button>
 </div>

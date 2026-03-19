@@ -1,11 +1,15 @@
 from collections.abc import Sequence
 
-from sqlalchemy import select, insert, RowMapping
+from sqlalchemy import select, insert, RowMapping, func
 from sqlalchemy.sql import Select, Insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from .models import PleaTable, PleaTypeTable, DICT_TRANSLATIONS
-
+from .models import (
+    PleaTable,
+    PleaTypeTable,
+    PleaStatusesTable,
+    DICT_TRANSLATIONS
+)
 
 class PleaManager:
     def __init__(self, session: AsyncSession):
@@ -26,12 +30,23 @@ class PleaManager:
         """
         try:
             stmt: Select = select(
-                PleaTable
+                PleaTable.id,
+                PleaTypeTable.name.label("plea_type"),
+                PleaStatusesTable.name.label("status"),
+                PleaTable.adress,
+                PleaTable.text,
+                func.TO_CHAR(PleaTable.dateupd, 'DD.MM.YYYY HH24:MI:SS').label('dateupd')
             ).where(
                 PleaTable.user_id == user_id
+            ).select_from(
+                PleaTable
+            ).join(
+                PleaTypeTable, PleaTable.plea_type == PleaTypeTable.id
+            ).join(
+                PleaStatusesTable, PleaTable.status == PleaStatusesTable.id
             )
             result = await self.session.execute(stmt)
-            return result.mappings().all()
+            return result.mappings().all() or []
         except Exception as exc:
             print(exc)
             return []
@@ -65,6 +80,7 @@ class PleaManager:
         plea_type_id: int,
         plea_status_id: int,
         text: str,
+        adress: str
     ) -> int | None:
         """
         Создает новую заявку
@@ -85,7 +101,8 @@ class PleaManager:
                 user_id=user_id,
                 plea_type=plea_type_id,
                 status=plea_status_id,
-                text=text
+                text=text,
+                adress=adress
             ).returning(PleaTable.id)
             return await self.session.scalar(stmt)
         except Exception as exc:
@@ -116,3 +133,23 @@ class PleaManager:
         except Exception as exc:
             print(exc)
             return []
+
+    async def get_status_id(self, status: str) -> int | None:
+        """
+        Извлекает ID статуса по его названию
+
+        Args:
+            status (str): статус заявки
+
+        Returns:
+            result (int | None): Идентификатор статуса или None
+        """
+        try:
+            stmt: Select = select(
+                PleaStatusesTable.id
+            ).where(
+                PleaStatusesTable.name == status
+            )
+            return await self.session.scalar(stmt)
+        except Exception as exc:
+            print(exc)

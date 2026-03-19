@@ -53,6 +53,13 @@
 
 .single-plea {
     background-color: #e2e8f0;
+    border-radius: 40px;
+    padding-top: 10px;
+    margin-bottom: 3vh;
+}
+
+.single-plea p {
+    padding-left: 7vh;
 }
 
 .newplea-splitter {

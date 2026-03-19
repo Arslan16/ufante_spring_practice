@@ -2,8 +2,7 @@ from datetime import datetime
 from sqlalchemy import (
     BigInteger,
     String,
-    DateTime,
-    func
+    DateTime
 )
 
 from sqlalchemy.orm import (
@@ -44,16 +43,16 @@ class PleaTable(Table):
     adress: Mapped[str] = mapped_column(String)
     text: Mapped[str] = mapped_column(String)
     status: Mapped[int] = mapped_column(BigInteger)
-    dateupd: Mapped[datetime] = mapped_column(DateTime, default=func.now)
+    dateupd: Mapped[datetime] = mapped_column(DateTime, default=datetime.now)
 
 
 DICT_TRANSLATIONS: dict[str: str] = {
-    "id": "Идентификатор",
-    "user_id": "Идентификатор пользователя",
-    "plea_type": "Тип заявки",
-    "adress": "Адрес",
-    "text": "Текст заявки",
-    "status": "Статус заявки",
-    "dateupd": "Дата создания"
+    'id': 'Идентификатор',
+    'user_id': 'Идентификатор пользователя',
+    'plea_type': 'Тип заявки',
+    'adress': 'Адрес',
+    'text': 'Текст заявки',
+    'status': 'Статус заявки',
+    'dateupd': 'Дата создани'
 }
 """Словарь переводов для UI чтобы не выводить названия полей базы данных"""

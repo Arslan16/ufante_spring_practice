@@ -7,8 +7,9 @@
         {% for plea in pleas %}
             <div class="single-plea">
                 <p>Тип: {{ plea.plea_type }}</p>
-                <p>Адрес: {{ plea.address }}</p>
+                <p>Адрес: {{ plea.adress }}</p>
                 <p>Статус: {{ plea.status }}</p>
+                <p>Дата: {{ plea.dateupd }}</p>
             </div>
         {% endfor %}
     </div>

@@ -5,7 +5,11 @@ import uvicorn
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from sqlalchemy.ext.asyncio import close_all_sessions
+from slowapi import _rate_limit_exceeded_handler
+from slowapi.middleware import SlowAPIMiddleware
+from slowapi.errors import RateLimitExceeded
 
+from core.config import limiter
 from .api import api_rt
 from .models import Table
 from .config import ASYNC_ENGINE, HOST, PORT, PROJECT_NAME
@@ -35,6 +39,9 @@ app: FastAPI = FastAPI(
 )
 "Главное приложений FastAPI"
 
+app.state.limiter = limiter
+app.add_middleware(SlowAPIMiddleware)
+app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 app.include_router(api_rt)
 
 

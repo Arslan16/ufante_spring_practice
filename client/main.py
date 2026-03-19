@@ -4,7 +4,11 @@ import uvicorn
 
 from fastapi import FastAPI, Request
 from fastapi.responses import RedirectResponse
+from slowapi import _rate_limit_exceeded_handler
+from slowapi.middleware import SlowAPIMiddleware
+from slowapi.errors import RateLimitExceeded
 
+from core.config import limiter
 from .handlers import client_rt, unauth_client_rt
 from .config import HOST, PORT, PROJECT_NAME, STATIC_FILES
 
@@ -17,6 +21,9 @@ app: FastAPI = FastAPI(
 )
 "Главное приложений FastAPI"
 
+app.state.limiter = limiter
+app.add_middleware(SlowAPIMiddleware)
+app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 app.mount("/static", STATIC_FILES, "static")
 app.include_router(client_rt)
 app.include_router(unauth_client_rt)
