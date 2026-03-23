@@ -5,6 +5,7 @@ from fastapi.responses import JSONResponse
 from sqlalchemy import RowMapping
 
 from core.dependencies import authenticate_user
+from core.schemas import User
 
 from .dependencies import get_plea_manager
 from .database_utils import PleaManager
@@ -12,13 +13,13 @@ from .schemas import CreatePlea
 from .models import DICT_TRANSLATIONS, PleaTable
 
 
-api_rt: APIRouter = APIRouter(prefix="/api")
+api_rt: APIRouter = APIRouter(prefix="/api", dependencies=[Depends(authenticate_user)])
 "Роутер отвечающий за прием запросов от других сервисов"
 
 
 @api_rt.get("/list")
 async def get_list_pleasures(
-    user_id: int = Depends(authenticate_user),
+    user: User = Depends(authenticate_user),
     manager: PleaManager = Depends(get_plea_manager)
 ) -> JSONResponse:
     """
@@ -34,14 +35,18 @@ async def get_list_pleasures(
         JSONResponse:
             - list[dict] - список заявок
     """
-    pleasures: Sequence[RowMapping] = await manager.get_list(user_id)
+    pleasures: list[dict] = []
+    if user.role == "client":
+        pleasures: Sequence[RowMapping] = await manager.get_list(user.id)
+    elif user.role == "admin":
+        pleasures: Sequence[RowMapping] = await manager.get_list()
     return JSONResponse([dict(plea) for plea in pleasures], status_code=200)
 
 
 @api_rt.post("/create")
 async def create_plea(
     data: CreatePlea,
-    user_id: int = Depends(authenticate_user),
+    user: User = Depends(authenticate_user),
     manager: PleaManager = Depends(get_plea_manager)
 ):
     """
@@ -57,9 +62,9 @@ async def create_plea(
             - {"ok": True, "id": int} - в случае успеха  иначе {"ok": False}
     """
     pleasure_type_id: int | None = await manager.get_plea_type_id_by_name(data.type)
-    pleasure_status_id: int | None = await manager.get_status_id("Отправлено") # Хардкод, ибо неизвестны возможные статусы
+    pleasure_status_id: int | None = await manager.get_status_id("Отправлено") # Хардкод тк неизвестны возможные статусы
     plea_id: int | None = await manager.create_plea(
-        user_id,
+        user.id,
         pleasure_type_id,
         pleasure_status_id,
         data.text,
@@ -72,7 +77,6 @@ async def create_plea(
 
 @api_rt.get("/types")
 async def types_get_handler(
-    user_id: int = Depends(authenticate_user),
     manager: PleaManager = Depends(get_plea_manager)
 ):
     """
@@ -92,7 +96,6 @@ async def types_get_handler(
 
 @api_rt.get("/type_fields")
 async def type_fields_get_handler(
-    user_id: int = Depends(authenticate_user),
     manager: PleaManager = Depends(get_plea_manager)
 ):
     """

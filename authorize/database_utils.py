@@ -8,6 +8,10 @@ from .models import UsersTable
 
 
 class UsersManager:
+    class UserStatuses:
+        client: str = "client"
+        admin: str = "admin"
+
     def __init__(self, session: AsyncSession = None):
         self.session = session
 
@@ -41,7 +45,8 @@ class UsersManager:
     async def create_user(
         self,
         login: str,
-        password: str
+        password: str,
+        role: str = UserStatuses.client
     ) -> int | None:
         """
         Создает нового пользователя с введенными данными
@@ -58,7 +63,8 @@ class UsersManager:
                 UsersTable
             ).values(
                 login=login,
-                password=hashlib.sha256(password.encode("utf8")).hexdigest()
+                password=hashlib.sha256(password.encode("utf8")).hexdigest(),
+                role=role
             ).returning(
                 UsersTable.id
             )
@@ -96,7 +102,7 @@ class UsersManager:
             print(exc)
             return False
 
-    async def get_user_id(
+    async def get_user_by_login(
         self,
         login: str
     ) -> int | None:
@@ -111,7 +117,7 @@ class UsersManager:
         """
         try:
             stmt: Select = select(
-                UsersTable.id
+                UsersTable
             ).where(
                 UsersTable.login == login
             )

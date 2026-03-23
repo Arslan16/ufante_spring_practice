@@ -14,4 +14,4 @@ class UsersTable(Table):
     id: Mapped[int] = mapped_column(BigInteger, autoincrement=True, primary_key=True)
     login: Mapped[str] = mapped_column(String, nullable=False)
     password: Mapped[str] = mapped_column(String, nullable=False)
-
+    role: Mapped[str] = mapped_column(String, nullable=False)

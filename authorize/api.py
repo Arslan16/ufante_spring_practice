@@ -4,11 +4,13 @@ from fastapi import APIRouter, Request, Depends
 from fastapi.responses import JSONResponse
 
 from core.config import limiter, RATE_LIMIT
+from core.schemas import User
 
 from .database_utils import UsersManager
 from .dependencies import get_users_manager, get_current_user
 from .utils import create_access_token
 from .schemas import LoginDataModel
+from .models import UsersTable
 
 
 api_rt = APIRouter(prefix="/api")
@@ -30,17 +32,18 @@ async def login_post_hander(
         response (JSONResponse): ответ с созданным jwt токеном в cookies
     """
     if await users_manager.is_password_correct(data.login, data.password):
-        user_id: int = await users_manager.get_user_id(data.login)
-        token = create_access_token({"sub": user_id})
-        response = JSONResponse({"ok": True})
-        response.set_cookie(
-            key="access_token",
-            value=token,
-            httponly=True,
-            max_age=30 * 60,
-            samesite="lax"
-        )
-        return response
+        user: UsersTable | None = await users_manager.get_user_by_login(data.login)
+        if isinstance(user, UsersTable):
+            token = create_access_token({"id": user.id, "role": user.role})
+            response = JSONResponse({"ok": True})
+            response.set_cookie(
+                key="access_token",
+                value=token,
+                httponly=True,
+                max_age=30 * 60, # срок действия 30 минут
+                samesite="lax"
+            )
+            return response
 
     return JSONResponse({"error": "Неверный логин или пароль"}, 401)
 
@@ -83,7 +86,7 @@ async def register_post_handler(
 @limiter.limit(RATE_LIMIT)
 async def check_jwt_post_handler(
     request: Request, # Необходим для мидлваря
-    user_id: int = Depends(get_current_user)
+    user: User = Depends(get_current_user)
 ):
     """
     Обработчик регистрации
@@ -94,4 +97,4 @@ async def check_jwt_post_handler(
     Returns:
         response (JSONResponse): ответ с извлеченным user_id
     """
-    return JSONResponse({"ok": True, "id": user_id})
+    return JSONResponse({"ok": True, "id": user.id, "role": user.role})

@@ -3,9 +3,12 @@ from fastapi import APIRouter, Request, Depends
 from fastapi.responses import JSONResponse
 
 from core.dependencies import authenticate_user
-from core.config import PLEA_SERVICE_URL, SUCCESSFUL_CODE
-
-from core.config import limiter, RATE_LIMIT
+from core.config import (
+    PLEA_SERVICE_URL,
+    SUCCESSFUL_CODE,
+    limiter,
+    RATE_LIMIT
+)
 from ..config import TEMPLATES
 
 

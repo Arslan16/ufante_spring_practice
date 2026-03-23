@@ -73,3 +73,20 @@
 6. В `plea.api` доработал `endpoint` `/create` - добавил определение id статуса, передачу адреса при создании
 7. В `plea.database_utils` создал метод `get_status_id` и доработал метод `get_list` - стал делать `join` по 3 таблицам и перевод `datetime` в `str`
 8. В `plea.schemas` сделал возможным передачу русских полей и их перевод прямо в модели
+
+
+## 23.03.2026 11:46
+
+1. В `authorize.api` в `endpint` `/login` POST стал кодировать в jwt словарь `{"id": ..., "role": ...}` вместо простого id
+2. В `authorize.api` в `endpoint` `/check` стал возвращать дополнительно `role`, помимо ok и id
+3. В `authorize.dependencies` `get_current_user` стал проверять наличие `role` в payload. Стал возвращать объект `core.schemas.User` вместо простого id
+4. В `authorize.models` в таблицу `users` добавил поле `role` (TEXT)
+5. В `authorize.database_utils` создал класс `UserStatuses` описывающий возможные статусы пользователей
+6. Перенес `transfer_cookie` из `client.utils` в `core.utils`. (`client.utils` удалил)
+7. Создал `core.schemas` где описал модель `User`
+8. В `core.dependencies` в методе `authenticate_user` стал проверять наличие `role` и стал возвращать объект `core.schemas.User` вместо простого id
+9. В `plea.api` в `endpoint` `/list` стал делать проверку по `role`
+10. В `plea.database_utils` в методе `create_user` создал аргумент `role` который по умолчанию равен `client`
+11. В `plea.database_utils` в методе `get_list` сделал опциональным аргумент `user_id`
+12. Начал делать сервис `administrator`. Создал структуру файлов и папок. Перенес `static` и `templates` из сервиса клиента
+

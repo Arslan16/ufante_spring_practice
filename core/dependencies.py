@@ -4,9 +4,10 @@ from fastapi import Request
 from fastapi.exceptions import HTTPException
 
 from .config import AUTHORIZE_SERVICE_URL, SUCCESSFUL_CODE
+from .schemas import User
 
 
-async def authenticate_user(request: Request) -> int:
+async def authenticate_user(request: Request) -> User:
     """
     Запрашивает у сервиса авторизации проверку JWT и возвращает user_id.
     Используется как зависимость в эндпоинтах сервиса заявок.
@@ -25,8 +26,9 @@ async def authenticate_user(request: Request) -> int:
         except ValueError as exc:
             raise HTTPException(status_code=502, detail="Invalid response from auth service") from exc
 
-        if data.get("ok") and "id" in data:
-            return data["id"]
+        if data.get("ok", False) is True:
+            if "id" in data and "role" in data:
+                return User(id=data['id'], role=data['role'])
         else:
             raise HTTPException(status_code=502, detail="Malformed response from auth service")
 

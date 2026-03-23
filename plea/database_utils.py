@@ -17,7 +17,7 @@ class PleaManager:
 
     async def get_list(
         self,
-        user_id: int
+        user_id: int | None = None
     ) -> Sequence[RowMapping]:
         """
         Получает весь список заявок по user id
@@ -36,8 +36,6 @@ class PleaManager:
                 PleaTable.adress,
                 PleaTable.text,
                 func.TO_CHAR(PleaTable.dateupd, 'DD.MM.YYYY HH24:MI:SS').label('dateupd')
-            ).where(
-                PleaTable.user_id == user_id
             ).select_from(
                 PleaTable
             ).join(
@@ -45,6 +43,8 @@ class PleaManager:
             ).join(
                 PleaStatusesTable, PleaTable.status == PleaStatusesTable.id
             )
+            if isinstance(user_id, int):
+                stmt = stmt.where(PleaTable.user_id == user_id)
             result = await self.session.execute(stmt)
             return result.mappings().all() or []
         except Exception as exc:
