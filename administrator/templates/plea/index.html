@@ -1,0 +1,12 @@
+<div class="stage">
+    <div class="card plea">
+        {% for plea in pleas %}
+            <div class="single-plea">
+                <p>Тип: {{ plea.plea_type }}</p>
+                <p>Адрес: {{ plea.adress }}</p>
+                <p>Статус: {{ plea.status }}</p>
+                <p>Дата: {{ plea.dateupd }}</p>
+            </div>
+        {% endfor %}
+    </div>
+</div>

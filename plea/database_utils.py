@@ -31,6 +31,7 @@ class PleaManager:
         try:
             stmt: Select = select(
                 PleaTable.id,
+                PleaTable.user_id,
                 PleaTypeTable.name.label("plea_type"),
                 PleaStatusesTable.name.label("status"),
                 PleaTable.adress,

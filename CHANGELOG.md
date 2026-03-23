@@ -90,3 +90,13 @@
 11. В `plea.database_utils` в методе `get_list` сделал опциональным аргумент `user_id`
 12. Начал делать сервис `administrator`. Создал структуру файлов и папок. Перенес `static` и `templates` из сервиса клиента
 
+
+## 23.03.2026 13:06
+
+Заработал вывод списка всех заявок в WEBUI администратора
+
+1. В `plea.database_utils` в `get_list` сделал дополнительно извлечение `user_id`
+2. В `plea.handlers.unauth_admin_handlers` удалил `endpoint` на `/register`
+3. В `administrator.static.css` перенес `plea.css` из сервиса клиента
+4. В `administrator.static.js` перенес `index.js` из сервиса клиента
+5. в `administrator.templates` из сервиса клиента перенес `index.html` и `plea/index.html`
