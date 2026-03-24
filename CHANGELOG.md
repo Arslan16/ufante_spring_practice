@@ -100,3 +100,15 @@
 3. В `administrator.static.css` перенес `plea.css` из сервиса клиента
 4. В `administrator.static.js` перенес `index.js` из сервиса клиента
 5. в `administrator.templates` из сервиса клиента перенес `index.html` и `plea/index.html`
+
+
+## 24.03.2026 11:46
+
+Открывается модальное окно в WEBUI администратора для редактирования записи. (Без сохранения)
+
+1. В `plea.api` добавил `endpoint` `/get_plea` для извлечения единичной записи по `id`
+2. В `plea.database_utils` добавил метод `get_plea_by_id` для извлечения единичной записи по `id`
+3. В `plea.schemas` создал модель `PleaId` хранящую `id` записи
+4. Из `authorize.database_utils` перенес класс `UserStatuses` в модель `core.schemas.User`
+
+

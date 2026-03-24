@@ -1,7 +1,7 @@
 <div class="stage">
     <div class="card plea">
         {% for plea in pleas %}
-            <div class="single-plea">
+            <div class="single-plea" data-plea-id="{{ plea.id }}">
                 <p>Тип: {{ plea.plea_type }}</p>
                 <p>Адрес: {{ plea.adress }}</p>
                 <p>Статус: {{ plea.status }}</p>

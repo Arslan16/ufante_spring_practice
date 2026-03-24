@@ -10,3 +10,7 @@ class CreatePlea(BaseModel):
 
     class Config:
         populate_by_name = True
+
+
+class PleaId(BaseModel):
+    id: int

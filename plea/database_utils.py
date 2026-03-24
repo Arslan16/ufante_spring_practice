@@ -154,3 +154,40 @@ class PleaManager:
             return await self.session.scalar(stmt)
         except Exception as exc:
             print(exc)
+
+    async def get_plea_by_id(
+        self,
+        plea_id: int
+    ) -> RowMapping | None:
+        """
+        Извлекает данные заявки по ее ID.
+
+        Args:
+            plea_id (int): Идентификатор заявки
+
+        Returns:
+            result (RowMapping | None): словарь с данными заявки или None
+        """
+        try:
+            stmt: Select = select(
+                PleaTable.id,
+                PleaTable.user_id,
+                PleaTypeTable.name.label("plea_type"),
+                PleaStatusesTable.name.label("status"),
+                PleaTable.adress,
+                PleaTable.text,
+                func.TO_CHAR(PleaTable.dateupd, 'DD.MM.YYYY HH24:MI:SS').label('dateupd')
+            ).select_from(
+                PleaTable
+            ).join(
+                PleaTypeTable, PleaTable.plea_type == PleaTypeTable.id
+            ).join(
+                PleaStatusesTable, PleaTable.status == PleaStatusesTable.id
+            ).where(
+                PleaTable.id == plea_id
+            )
+            result = await self.session.execute(stmt)
+            return result.mappings().first() or None
+        except Exception as exc:
+            print(exc)
+

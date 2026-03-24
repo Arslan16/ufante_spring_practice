@@ -1,0 +1,14 @@
+{% for field in fields %}
+    {% if field != 'id' %}
+        <div>
+            <label>{{ field }}
+                <textarea>{{ data[field] or '' }}</textarea>
+            </label>
+        </div>
+    {% endif %}
+{% endfor %}
+
+<div class="btn_container inline">
+    <button class="btn" onclick="modalSaveOnClick({{ row_id }})">Сохранить</button>
+    <button class="btn" onclick="modalDeleteOnClick({{ row_id }})">Удалить</button>
+</div>

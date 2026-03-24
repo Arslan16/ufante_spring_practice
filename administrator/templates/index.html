@@ -5,9 +5,21 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <link rel="stylesheet" type="text/css" href="{{ url_for('static', path='css/base.css') }}">
     <link rel="stylesheet" type="text/css" href="{{ url_for('static', path='css/plea.css') }}">
+    <link rel="stylesheet" type="text/css" href="{{ url_for('static', path='css/admin_modal.css') }}">
     <title>Авторизованный администратор</title>
     </head>
     <body>
+        <div class="modalBackground">
+            <div class="modalActive">
+                <div class="modalClose">
+                    <i class="bi bi-x-lg"></i>
+                </div>
+                <div class="modalWindow"></div>
+            </div>
+            <div class="modalNotification">
+                <div class="modal"></div>
+            </div>
+        </div>
         <div class="nav-bar">
             <ul>
                 <li>Новости</li>
@@ -16,6 +28,11 @@
         </div>
         <div id="plea">
 
+        </div>
+        <div class="stage card" id="newplea-workzone">
+            <div id="single-plea-edit">
+
+            </div>
         </div>
     </body>
     <script src="{{ url_for('static', path='js/index.js') }}"></script>

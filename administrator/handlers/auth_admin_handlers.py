@@ -36,8 +36,8 @@ async def plea_get_handler(
     request: Request
 ):
     """
-    Проверяет авторизацию клиента через зависимость authenticate_user
-    Отправляет запрос сервису заявок на получение всего списка заявок клиента
+    Проверяет авторизацию администратора через зависимость authenticate_user
+    Отправляет запрос сервису заявок на получение всего списка заявок
 
     Args:
         request (Request): Текущий HTTP-запрос (FastAPI).
@@ -52,5 +52,48 @@ async def plea_get_handler(
         except httpx.RequestError as exc:
             print(exc)
             pleas = []
-    return TEMPLATES.TemplateResponse(request, "plea/index.html", context={"pleas": pleas})
+    return TEMPLATES.TemplateResponse(
+        request,
+        "plea/index.html",
+        context={
+            "pleas": pleas
+        }
+    )
+
+
+@administrator_rt.post("/plea")
+async def plea_post_handler(
+    request: Request,
+):
+    """
+    Проверяет авторизацию администратора через зависимость authenticate_user
+    Отправляет запрос сервису заявок на получение всего списка заявок
+
+    Args:
+        request (Request): Текущий HTTP-запрос (FastAPI).
+
+    Returns:
+        - TemplateResponse: часть страницы со списком заявок пользователя
+    """
+    data = await request.json()
+    async with httpx.AsyncClient() as client:
+        try:
+            resp = await client.post(
+                f"{PLEA_SERVICE_URL}/api/get_plea",
+                headers={"Content-Type": "application/json"},
+                json=data,
+                cookies=request.cookies
+            )
+            plea: dict = resp.json()['plea']
+        except (httpx.RequestError, KeyError) as exc:
+            print(exc)
+            plea = {}
+    return TEMPLATES.TemplateResponse(
+        request,
+        "plea/modal_save.html",
+        context={
+            "fields": plea.keys(),
+            "data": plea
+        }
+    )
 

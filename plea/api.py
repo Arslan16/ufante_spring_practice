@@ -9,7 +9,7 @@ from core.schemas import User
 
 from .dependencies import get_plea_manager
 from .database_utils import PleaManager
-from .schemas import CreatePlea
+from .schemas import CreatePlea, PleaId
 from .models import DICT_TRANSLATIONS, PleaTable
 
 
@@ -116,3 +116,18 @@ async def type_fields_get_handler(
         },
         status_code=200
     )
+
+
+@api_rt.post("/get_plea")
+async def get_plea_post_handler(
+    data: PleaId,
+    user: User = Depends(authenticate_user),
+    manager: PleaManager = Depends(get_plea_manager)
+):
+    if user.role != User.UserStatuses.admin:
+        return JSONResponse({"ok": False, "error": "Not Allowed"})
+
+    plea: RowMapping = await manager.get_plea_by_id(data.id)
+    if plea is None:
+        return JSONResponse({"ok": False, "error": "Not Found"})
+    return JSONResponse({"ok": True, "plea": dict(plea)})

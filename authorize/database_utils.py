@@ -4,14 +4,11 @@ from sqlalchemy import insert, select, exists
 from sqlalchemy.sql import Insert, Select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from core.schemas import User
 from .models import UsersTable
 
 
 class UsersManager:
-    class UserStatuses:
-        client: str = "client"
-        admin: str = "admin"
-
     def __init__(self, session: AsyncSession = None):
         self.session = session
 
@@ -46,7 +43,7 @@ class UsersManager:
         self,
         login: str,
         password: str,
-        role: str = UserStatuses.client
+        role: str = User.UserStatuses.client
     ) -> int | None:
         """
         Создает нового пользователя с введенными данными
