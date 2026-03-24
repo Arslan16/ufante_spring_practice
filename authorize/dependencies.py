@@ -8,14 +8,14 @@ from fastapi import Request, Depends
 from fastapi.exceptions import HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from core.schemas import User
+from core.schemas import UserContext
 
 from .config import FASTAPI_ASYNC_SESSIONMAKER
 from .database_utils import UsersManager
 from .utils import decode_access_token
 
 
-def get_current_user(request: Request) -> User | HTTPException:
+def get_current_user(request: Request) -> UserContext | HTTPException:
     """
     Получает id текущего пользователя из JWT токена в cookie
     """
@@ -35,7 +35,7 @@ def get_current_user(request: Request) -> User | HTTPException:
                 status_code=401,
                 detail="Invalid token"
             )
-        return User(id=user_id, role=user_role)
+        return UserContext(id=user_id, role=user_role)
     except jwt.exceptions.JWTException as exc:
         raise HTTPException(
             status_code=401,

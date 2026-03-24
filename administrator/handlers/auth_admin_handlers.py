@@ -1,10 +1,12 @@
 import httpx
 from fastapi import APIRouter, Depends, Request
+from fastapi.responses import JSONResponse
 
 from core.config import (
     limiter,
     RATE_LIMIT,
-    PLEA_SERVICE_URL
+    PLEA_SERVICE_URL,
+    SUCCESSFUL_CODE
 )
 from core.dependencies import authenticate_user
 from ..config import TEMPLATES
@@ -93,7 +95,27 @@ async def plea_post_handler(
         "plea/modal_save.html",
         context={
             "fields": plea.keys(),
-            "data": plea
+            "data": plea,
+            "row_id": data['id']
         }
     )
 
+
+@administrator_rt.post("/save_plea")
+async def save_plea_post_handler(
+    request: Request
+):
+    data = await request.json()
+    async with httpx.AsyncClient() as client:
+        try:
+            resp = await client.post(
+                f"{PLEA_SERVICE_URL}/api/update",
+                headers={"Content-Type": "application/json"},
+                json=data,
+                cookies=request.cookies
+            )
+            if resp.status_code == SUCCESSFUL_CODE:
+                return JSONResponse({"ok": True, "plea": data})
+        except Exception as exc:
+            print(exc)
+    return JSONResponse({"ok": False}, 500)

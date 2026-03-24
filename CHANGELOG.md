@@ -111,4 +111,11 @@
 3. В `plea.schemas` создал модель `PleaId` хранящую `id` записи
 4. Из `authorize.database_utils` перенес класс `UserStatuses` в модель `core.schemas.User`
 
+## 24.03.2026 14:02
 
+реализовал сохраннение через модальное окно в webui админа
+
+1. В `administrator.handlers.auth_admin_handlers` создал `endpoint` `/save_plea`. В  `endpoint`  `POST` `/plea` сделал возвращение еще `row_id` в `JSONResponse`
+2. В `core.schemas` переименовал `User` в `UserContext`
+3. В `plea.api` создал `endpoint` `/update` для обновления записи
+4. В `plea.schemas` создал модель `UpdatePlea`

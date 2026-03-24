@@ -1,7 +1,7 @@
 from collections.abc import Sequence
 
-from sqlalchemy import select, insert, RowMapping, func
-from sqlalchemy.sql import Select, Insert
+from sqlalchemy import select, insert, update, RowMapping, func
+from sqlalchemy.sql import Select, Insert, Update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from .models import (
@@ -191,3 +191,27 @@ class PleaManager:
         except Exception as exc:
             print(exc)
 
+    async def update_plea(
+        self,
+        plea_id: int,
+        plea_type_id: int,
+        plea_status_id: int,
+        text: str,
+        adress: str
+    ):
+        try:
+            stmt: Update = update(
+                PleaTable
+            ).values(
+                plea_type=plea_type_id,
+                status=plea_status_id,
+                text=text,
+                adress=adress
+            ).where(
+                PleaTable.id == plea_id
+            )
+            await self.session.execute(stmt)
+            return True
+        except Exception as exc:
+            print(exc)
+            return False

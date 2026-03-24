@@ -5,11 +5,11 @@ from fastapi.responses import JSONResponse
 from sqlalchemy import RowMapping
 
 from core.dependencies import authenticate_user
-from core.schemas import User
+from core.schemas import UserContext
 
 from .dependencies import get_plea_manager
 from .database_utils import PleaManager
-from .schemas import CreatePlea, PleaId
+from .schemas import CreatePlea, PleaId, UpdatePlea
 from .models import DICT_TRANSLATIONS, PleaTable
 
 
@@ -19,7 +19,7 @@ api_rt: APIRouter = APIRouter(prefix="/api", dependencies=[Depends(authenticate_
 
 @api_rt.get("/list")
 async def get_list_pleasures(
-    user: User = Depends(authenticate_user),
+    user: UserContext = Depends(authenticate_user),
     manager: PleaManager = Depends(get_plea_manager)
 ) -> JSONResponse:
     """
@@ -46,7 +46,7 @@ async def get_list_pleasures(
 @api_rt.post("/create")
 async def create_plea(
     data: CreatePlea,
-    user: User = Depends(authenticate_user),
+    user: UserContext = Depends(authenticate_user),
     manager: PleaManager = Depends(get_plea_manager)
 ):
     """
@@ -121,13 +121,49 @@ async def type_fields_get_handler(
 @api_rt.post("/get_plea")
 async def get_plea_post_handler(
     data: PleaId,
-    user: User = Depends(authenticate_user),
+    user: UserContext = Depends(authenticate_user),
     manager: PleaManager = Depends(get_plea_manager)
 ):
-    if user.role != User.UserStatuses.admin:
+    """
+    Обрабатывает POST запрос на получение заявки по ее ID
+
+    Args:
+        data (PleaId): Pydantic модель содержащая ID записи
+        user_id (int): проверка авторизации у сервиса авторизации.
+        manager (PleaManager): Менеджер для управления заявками
+
+    Returns:
+        JSONResponse:
+            - {"ok": True, "plea": dict} - в случае успеха  иначе {"ok": False, "error": str}
+    """
+    if user.role != UserContext.UserStatuses.admin.value:
         return JSONResponse({"ok": False, "error": "Not Allowed"})
 
     plea: RowMapping = await manager.get_plea_by_id(data.id)
     if plea is None:
         return JSONResponse({"ok": False, "error": "Not Found"})
-    return JSONResponse({"ok": True, "plea": dict(plea)})
+    translated_plea: dict = {DICT_TRANSLATIONS[key]: plea[key] for key in plea.keys()}
+    return JSONResponse({"ok": True, "plea": translated_plea})
+
+
+@api_rt.post("/update")
+async def update_post_handler(
+    data: UpdatePlea,
+    user: UserContext = Depends(authenticate_user),
+    manager: PleaManager = Depends(get_plea_manager)
+):
+    """
+    
+    """
+    if user.role != UserContext.UserStatuses.admin.value:
+        return JSONResponse({"ok": False, "error": "Not Allowed"})
+    pleasure_type_id: int | None = await manager.get_plea_type_id_by_name(data.plea_type)
+    pleasure_status_id: int | None = await manager.get_status_id(data.status)
+    result: bool = await manager.update_plea(
+        plea_id=data.id,
+        plea_type_id=pleasure_type_id,
+        plea_status_id=pleasure_status_id,
+        text=data.text,
+        adress=data.adress
+    )
+    return JSONResponse({"ok": result})

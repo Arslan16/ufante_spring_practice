@@ -1,9 +1,10 @@
+from enum import Enum
 from pydantic import BaseModel
 
 
-class User(BaseModel):
-    class UserStatuses:
-        client: str = "client"
-        admin: str = "admin"
+class UserContext(BaseModel):
+    class UserStatuses(Enum):
+        client = "client"
+        admin = "admin"
     id: int
     role: str
