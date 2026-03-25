@@ -119,3 +119,9 @@
 2. В `core.schemas` переименовал `User` в `UserContext`
 3. В `plea.api` создал `endpoint` `/update` для обновления записи
 4. В `plea.schemas` создал модель `UpdatePlea`
+
+## 25.03.2026 11:50
+
+1. В `administrator.handlers.auth_admin_handlers` в `plea_post_handler` добавил обработку негативного сценария (`"ok": False`) и выдачу иного Template
+2. Добавил файл `administrator.templates.plea.modal_error.html`
+3. Переписал `compose.yml` на использование файла `.env`

@@ -5,11 +5,11 @@ services:
     image: postgres:15.17
     container_name: authorize_database
     environment:
-      POSTGRES_DB: authorize_database
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: authorize_database
+      POSTGRES_DB: ${AUTHORIZE_DB_NAME}
+      POSTGRES_USER: ${AUTHORIZE_DB_USER}
+      POSTGRES_PASSWORD: ${AUTHORIZE_DB_PASSWORD}
     ports:
-      - "5410:5432"
+      - "${AUTHORIZE_DB_PORT}:5432"
     volumes:
       - authorize_postgres_data:/var/lib/postgresql/data
     restart: unless-stopped
@@ -22,22 +22,22 @@ services:
     depends_on:
       - authorize_database
     environment:
-      DATABASE_URL: postgresql+asyncpg://postgres:authorize_database@authorize_database:5432/authorize_database
-      HOST: 0.0.0.0
-      PORT: 8100
+      DATABASE_URL: postgresql+asyncpg://${AUTHORIZE_DB_USER}:${AUTHORIZE_DB_PASSWORD}@authorize_database:5432/${AUTHORIZE_DB_NAME}
+      HOST: ${AUTHORIZE_APP_HOST}
+      PORT: ${AUTHORIZE_APP_PORT}
     ports:
-      - "8100:8100"
+      - "${AUTHORIZE_APP_PORT}:${AUTHORIZE_APP_PORT}"
     restart: unless-stopped
 
   plea_database:
     image: postgres:15.17
     container_name: plea_database
     environment:
-      POSTGRES_DB: plea_database
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: plea_database
+      POSTGRES_DB: ${PLEA_DB_NAME}
+      POSTGRES_USER: ${PLEA_DB_USER}
+      POSTGRES_PASSWORD: ${PLEA_DB_PASSWORD}
     ports:
-      - "5400:5432"
+      - "${PLEA_DB_PORT}:5432"
     volumes:
       - plea_postgres_data:/var/lib/postgresql/data
     restart: unless-stopped
@@ -51,12 +51,12 @@ services:
       - plea_database
       - authorize_app
     environment:
-      DATABASE_URL: postgresql+asyncpg://postgres:plea_database@plea_database:5432/plea_database
-      HOST: 0.0.0.0
-      PORT: 8000
-      AUTHORIZE_SERVICE_URL: http://authorize_app:8100
+      DATABASE_URL: postgresql+asyncpg://${PLEA_DB_USER}:${PLEA_DB_PASSWORD}@plea_database:5432/${PLEA_DB_NAME}
+      HOST: ${PLEA_APP_HOST}
+      PORT: ${PLEA_APP_PORT}
+      AUTHORIZE_SERVICE_URL: http://authorize_app:${AUTHORIZE_APP_PORT}
     ports:
-      - "8000:8000"
+      - "${PLEA_APP_PORT}:${PLEA_APP_PORT}"
     restart: unless-stopped
 
   client:
@@ -67,12 +67,12 @@ services:
     depends_on:
       - authorize_app
     environment:
-      HOST: 0.0.0.0
-      PORT: 8200
-      AUTHORIZE_SERVICE_URL: http://authorize_app:8100
-      PLEA_SERVICE_URL: http://plea_app:8000
+      HOST: ${CLIENT_HOST}
+      PORT: ${CLIENT_PORT}
+      AUTHORIZE_SERVICE_URL: http://authorize_app:${AUTHORIZE_APP_PORT}
+      PLEA_SERVICE_URL: http://plea_app:${PLEA_APP_PORT}
     ports:
-      - "8200:8200"
+      - "${CLIENT_PORT}:${CLIENT_PORT}"
     restart: unless-stopped
 
   administrator:
@@ -83,12 +83,12 @@ services:
     depends_on:
       - authorize_app
     environment:
-      HOST: 0.0.0.0
-      PORT: 8300
-      AUTHORIZE_SERVICE_URL: http://authorize_app:8100
-      PLEA_SERVICE_URL: http://plea_app:8000
+      HOST: ${ADMIN_HOST}
+      PORT: ${ADMIN_PORT}
+      AUTHORIZE_SERVICE_URL: http://authorize_app:${AUTHORIZE_APP_PORT}
+      PLEA_SERVICE_URL: http://plea_app:${PLEA_APP_PORT}
     ports:
-      - "8300:8300"
+      - "${ADMIN_PORT}:${ADMIN_PORT}"
     restart: unless-stopped
 
 volumes:

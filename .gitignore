@@ -10,5 +10,13 @@ wheels/
 .venv
 
 # Ruff
-
 .ruff_cache
+
+# Environment
+.env
+
+# Key Files
+
+*.key
+*.pkey
+

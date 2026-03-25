@@ -66,27 +66,27 @@
     display: flex;
 }
 
-
+/* 
 #newplea_btn_div {
     display: flex;
     justify-content: flex-end;
     padding-bottom: inherit;
-}
+} */
 
 hr {
     color: black;
     width: 100%;
 }
-
+/* 
 #newplea-workzone {
     width: 100%;
-    display: grid;
+    display: none;
     grid-template-columns: auto 1fr;
     gap: 16px 24px;
     align-items: start;
     margin-top: 20px;
     padding-left: 7vh;
-}
+} */
 
 .field-textarea-pair {
     display: contents;

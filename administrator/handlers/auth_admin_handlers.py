@@ -86,17 +86,26 @@ async def plea_post_handler(
                 json=data,
                 cookies=request.cookies
             )
-            plea: dict = resp.json()['plea']
-        except (httpx.RequestError, KeyError) as exc:
+            plea: dict = resp.json()
+            if "ok" in plea.keys()\
+            and plea["ok"] is True\
+            and "plea" in plea.keys():
+                plea = plea["plea"]
+            else:
+                raise ValueError("Response Result is not ok!")
+        except (httpx.RequestError, KeyError, ValueError) as exc:
             print(exc)
-            plea = {}
+            return TEMPLATES.TemplateResponse(
+                request,
+                "plea/modal_error.html"
+            )
     return TEMPLATES.TemplateResponse(
         request,
         "plea/modal_save.html",
         context={
             "fields": plea.keys(),
             "data": plea,
-            "row_id": data['id']
+            "row_id": data.get('id')
         }
     )
 

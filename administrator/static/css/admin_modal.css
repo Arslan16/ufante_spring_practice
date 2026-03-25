@@ -17,7 +17,8 @@ body {
     width: 50vh;
     height: 70vh;
     top: 10vh;
-    left: calc(40%);
+    left: 50%;
+    transform: translateX(-50%);
     border-radius: 10px;
     background-color: rgb(255, 255, 255);
     cursor: default;
@@ -62,4 +63,8 @@ textarea {
     resize: vertical;
     min-height: 1em;
     line-height: 1em;
+}
+
+#error_modal_label {
+    text-align: center;
 }
