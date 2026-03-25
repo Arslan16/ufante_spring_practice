@@ -91,6 +91,37 @@ services:
       - "${ADMIN_PORT}:${ADMIN_PORT}"
     restart: unless-stopped
 
+  notifications_database:
+    image: postgres:15.17
+    container_name: notifications_database
+    environment:
+      POSTGRES_DB: ${NOTIFICATIONS_DB_NAME}
+      POSTGRES_USER: ${NOTIFICATIONS_DB_USER}
+      POSTGRES_PASSWORD: ${NOTIFICATIONS_DB_PASSWORD}
+    ports:
+      - "${NOTIFICATIONS_DB_PORT}:5432"
+    volumes:
+      - notifications_postgres_data:/var/lib/postgresql/data
+    restart: unless-stopped
+
+  notifications:
+    build:
+      context: .
+      dockerfile: notifications/Dockerfile
+    container_name: notification_app
+    depends_on:
+      - notifications_database
+      - authorize_app
+    environment:
+      DATABASE_URL: postgresql+asyncpg://${NOTIFICATIONS_DB_USER}:${NOTIFICATIONS_DB_PASSWORD}@notifications_database:5432/${NOTIFICATIONS_DB_NAME}
+      HOST: ${NOTIFICATIONS_APP_HOST}
+      PORT: ${NOTIFICATIONS_APP_PORT}
+      AUTHORIZE_SERVICE_URL: http://authorize_app:${AUTHORIZE_APP_PORT}
+    ports:
+      - "${NOTIFICATIONS_APP_PORT}:${NOTIFICATIONS_APP_PORT}"
+    restart: unless-stopped
+
 volumes:
   authorize_postgres_data:
   plea_postgres_data:
+  notifications_postgres_data:

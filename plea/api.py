@@ -28,7 +28,7 @@ async def get_list_pleasures(
     Функция:
 
     Args:
-        user_id (int): проверка авторизации у сервиса авторизации.
+        user (int): проверка авторизации у сервиса авторизации.
         manager (PleaManager): Менеджер для управления заявками
 
     Returns:
@@ -54,7 +54,7 @@ async def create_plea(
 
     Args:
         plea_info (CreatePlea): Информация о заявке
-        user_id (int): проверка авторизации у сервиса авторизации.
+        user (int): проверка авторизации у сервиса авторизации.
         manager (PleaManager): Менеджер для управления заявками
 
     Returns:
@@ -83,7 +83,7 @@ async def types_get_handler(
     Обрабатывает GET запрос на получение возможных типов заявок (Сантехник, электрик и тд.)
 
     Args:
-        user_id (int): проверка авторизации у сервиса авторизации.
+        user (int): проверка авторизации у сервиса авторизации.
         manager (PleaManager): Менеджер для управления заявками
 
     Returns:
@@ -102,7 +102,7 @@ async def type_fields_get_handler(
     Обрабатывает GET запрос на получение полей, необходимых для заполнения на конкретный тип заявки
 
     Args:
-        user_id (int): проверка авторизации у сервиса авторизации.
+        user (int): проверка авторизации у сервиса авторизации.
         manager (PleaManager): Менеджер для управления заявками
     Returns:
         JSONResponse:
@@ -129,7 +129,7 @@ async def get_plea_post_handler(
 
     Args:
         data (PleaId): Pydantic модель содержащая ID записи
-        user_id (int): проверка авторизации у сервиса авторизации.
+        user (int): проверка авторизации у сервиса авторизации.
         manager (PleaManager): Менеджер для управления заявками
 
     Returns:
@@ -142,7 +142,7 @@ async def get_plea_post_handler(
     plea: RowMapping = await manager.get_plea_by_id(data.id)
     if plea is None:
         return JSONResponse({"ok": False, "error": "Not Found"})
-    translated_plea: dict = {DICT_TRANSLATIONS[key]: plea[key] for key in plea.keys()}
+    translated_plea: dict = {DICT_TRANSLATIONS[key]: plea[key] for key in plea}
     return JSONResponse({"ok": True, "plea": translated_plea})
 
 
@@ -153,7 +153,17 @@ async def update_post_handler(
     manager: PleaManager = Depends(get_plea_manager)
 ):
     """
-    
+    Обрабатывает POST запрос на обновление заявки по ее ID
+
+    Args:
+        data (UpdatePlea): Pydantic модель содержащая ID записи и данные для обновления
+        user (int): проверка авторизации у сервиса авторизации.
+        manager (PleaManager): Менеджер для управления заявками
+
+    Returns:
+        JSONResponse:
+            - {"ok": True | False} - результат запроса.
+            - {"ok": False, "error": "Not Allowed"} если операция для этого пользователя не доступна
     """
     if user.role != UserContext.UserStatuses.admin.value:
         return JSONResponse({"ok": False, "error": "Not Allowed"})

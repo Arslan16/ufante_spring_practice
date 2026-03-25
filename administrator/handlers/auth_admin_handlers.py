@@ -13,6 +13,7 @@ from ..config import TEMPLATES
 
 
 administrator_rt: APIRouter = APIRouter(dependencies=[Depends(authenticate_user)])
+"Роутер для обработки маршрутов для атворизованного администратора"
 
 
 @administrator_rt.get("/")
@@ -87,9 +88,9 @@ async def plea_post_handler(
                 cookies=request.cookies
             )
             plea: dict = resp.json()
-            if "ok" in plea.keys()\
+            if "ok" in plea\
             and plea["ok"] is True\
-            and "plea" in plea.keys():
+            and "plea" in plea:
                 plea = plea["plea"]
             else:
                 raise ValueError("Response Result is not ok!")
@@ -114,6 +115,17 @@ async def plea_post_handler(
 async def save_plea_post_handler(
     request: Request
 ):
+    """
+    Перенаправляет запрос на сохранение заявки в сервис заявки
+
+    Args:
+        request (Request): Текущий http запрос
+
+    Returns:
+        JSONResponse:
+            - `{"ok": True, "data": dict}` - в случае успеха возвращается та же самая карточка
+            - `{"ok": False}` - Ошибка с кодом 500
+    """
     data = await request.json()
     async with httpx.AsyncClient() as client:
         try:

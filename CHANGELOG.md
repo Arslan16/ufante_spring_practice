@@ -111,6 +111,7 @@
 3. В `plea.schemas` создал модель `PleaId` хранящую `id` записи
 4. Из `authorize.database_utils` перенес класс `UserStatuses` в модель `core.schemas.User`
 
+
 ## 24.03.2026 14:02
 
 реализовал сохраннение через модальное окно в webui админа
@@ -120,8 +121,20 @@
 3. В `plea.api` создал `endpoint` `/update` для обновления записи
 4. В `plea.schemas` создал модель `UpdatePlea`
 
+
 ## 25.03.2026 11:50
 
 1. В `administrator.handlers.auth_admin_handlers` в `plea_post_handler` добавил обработку негативного сценария (`"ok": False`) и выдачу иного Template
 2. Добавил файл `administrator.templates.plea.modal_error.html`
 3. Переписал `compose.yml` на использование файла `.env`
+
+
+## 25.03.2026 13:42
+
+1. Добавил описание функции в `administrator.handlers.auth_admin_handlers` в `endpoint` `/save_plea`
+2. Добавил описание функции в `plea.api` в `endpoint` `/update`
+3. Написал простейший `main.py` и `config.py`, `Dockerfile` для сервиса `notifications`
+4. В `notifications.models` описал теоритическую модель `UserSubscription`
+5. В `notifcations.manager` описал `NotificationManager` для отправки уведомлений
+6. В `notifications.database_utils` написал заглушку под будущий `SubscriptionManager`
+7. В `notifications.dependencies` описал зависимости - `async_session_generator` `get_notification_manager` `get_subscription_manager`
