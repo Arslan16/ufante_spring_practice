@@ -4,12 +4,13 @@ from sqlalchemy import select, insert, update, RowMapping, func
 from sqlalchemy.sql import Select, Insert, Update
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from .models import (
+from ..models import (
     PleaTable,
     PleaTypeTable,
     PleaStatusesTable,
     DICT_TRANSLATIONS
 )
+
 
 class PleaManager:
     def __init__(self, session: AsyncSession):

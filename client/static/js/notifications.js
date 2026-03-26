@@ -10,16 +10,20 @@ function urlBase64ToUint8Array(base64String) {
     return outputArray;
 }
 
-async function requestPermission() {
+export async function requestPermission() {
     const resp = await fetch("/vapid_key");
     const data = await resp.json();
     const VAPID_PUBLIC_KEY = data.key;
-    const reg = await navigator.serviceWorker.register('/static/sw.js');
+    const reg = await navigator.serviceWorker.register(window.SW_URL);
 
-    // 2. разрешение
-    const permission = await Notification.requestPermission();
+    // Проверяем текущее состояние
+    let permission = Notification.permission;
+
+    if (permission === 'default') {
+        permission = await Notification.requestPermission();
+    }
+
     if (permission !== 'granted') return;
-
     // 3. подписка
     const sub = await reg.pushManager.subscribe({
         userVisibleOnly: true,

@@ -7,13 +7,14 @@ from sqlalchemy import RowMapping
 from core.dependencies import authenticate_user
 from core.schemas import UserContext
 
-from .dependencies import get_plea_manager
-from .database_utils import PleaManager
+from .dependencies import get_plea_manager, get_users_manager, auto_upsert_user
+from .database_utils import PleaManager, UsersManager
 from .schemas import CreatePlea, PleaId, UpdatePlea
 from .models import DICT_TRANSLATIONS, PleaTable
+from .notify import send_notification
 
 
-api_rt: APIRouter = APIRouter(prefix="/api", dependencies=[Depends(authenticate_user)])
+api_rt: APIRouter = APIRouter(prefix="/api", dependencies=[Depends(auto_upsert_user)])
 "Роутер отвечающий за прием запросов от других сервисов"
 
 
@@ -47,7 +48,8 @@ async def get_list_pleasures(
 async def create_plea(
     data: CreatePlea,
     user: UserContext = Depends(authenticate_user),
-    manager: PleaManager = Depends(get_plea_manager)
+    manager: PleaManager = Depends(get_plea_manager),
+    users_manager: UsersManager = Depends(get_users_manager)
 ):
     """
     Обрабатывает POST запрос на создание заявки от пользователя
@@ -71,6 +73,8 @@ async def create_plea(
         data.adress
     )
     if isinstance(plea_id, int):
+        recipients: list[int] = await users_manager.get_user_ids_by_status(UserContext.UserStatuses.admin)
+        await send_notification(recipients, "Создана новая заявка!", {})
         return JSONResponse({"ok": True, "id": plea_id})
     return JSONResponse({"ok": False}, 500)
 

@@ -140,8 +140,26 @@
 7. В `notifications.dependencies` описал зависимости - `async_session_generator` `get_notification_manager` `get_subscription_manager`
 
 
-## 25.03.2026 11:43
+## 26.03.2026 11:43
 
 1. Добавил логику запроса разрешения на уведомления и показ из MVP в `client.static.js`
 2. В `client.handlers.auth_client_handlers` добавил `endpoint` - `/subscribe` и `/vapid_key`
 3. Очистил `notifications` и оставил минимальный main.py для запуска
+
+
+## 26.03.2026
+
+1. В модуле клиента сделал запрос разрешения на уведомления и отправку данных в сервис уведомления
+2. В `authorize.api` убрал `limiter` на `endpoint` `/check`
+3. В `notifications.api` реализовал `endpoint` `/vapid_key` и `/subscribe`
+4. В `notifications.database_utils` реализовал у `SubscriptionManager` методы `is_subscription_exists` и 
+`create_subscription`
+5. Вернул `notifications.manager` из комита от `25.03.2026 13:42`
+6. В `notifications.models` описал принципиально новую модель `UserSubscriptions`
+7. В `notifications.schemas` описал pydantic модели для данных которые отправляет браузер в ответ на разрешение пользователя
+8. В `plea` разделил `database_utils` на `plea` и `users` (В `plea` старый `PleaManager`. В `users` новый `UsersManager`)
+9. В `plea.models` описал таблицу `UsersTable` которая хранит пользователей (id и role) паралельно с сервисом авторизации
+10. В `plea.database_utils.users` описал менеджер `UsersManager` который отвечает за управления пользователями в сервисе заявок
+11. В `plea.api` сделал отправку уведомления при создании новой заявки
+12. В `plea.dependencies` описал зависимости `get_users_manager` (Менеджер пользователей) и `auto_upsert_user` для автообновления данных в таблице пользователей сервиса заявок
+13. В `plea.notify` описал методы `_send_notification` и `send_notification` для асинхронной отправки запроса в сервис уведомлений

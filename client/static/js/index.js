@@ -1,3 +1,6 @@
+import { requestPermission } from "./notifications.js"
+
+
 async function createPleaClick() {
     let newPleaWorkZone = document.getElementById("newplea-workzone");
     let data = {};
@@ -51,6 +54,7 @@ async function onNewPleaClick() {
         pleaPage.querySelectorAll('li').forEach(element => {
             element.addEventListener('click', async function () {await onPleaTypeClick(element.textContent.trim())})
         });
+        await requestPermission()
     } else {
         console.log(await response.text());
     }
@@ -71,8 +75,6 @@ async function onPleaClick() {
     }
 }
 
-
 document.addEventListener("DOMContentLoaded", function () {
     document.getElementById("plea_btn").addEventListener("click", onPleaClick);
 })
-

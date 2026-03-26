@@ -6,7 +6,9 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from sqlalchemy.ext.asyncio import close_all_sessions
 
+from .api import api_rt
 from .config import ASYNC_ENGINE, HOST, PORT, PROJECT_NAME
+from .models import Table
 
 
 @asynccontextmanager
@@ -15,13 +17,13 @@ async def lifespan(app: FastAPI):
     Запускается при старте FastAPI.
     Создает таблицы в бд и закрывает соединение с ней когда приложение завершает работу
     """
-    # async with ASYNC_ENGINE.begin() as conn:
-    #     await conn.run_sync(Table.metadata.create_all)
+    async with ASYNC_ENGINE.begin() as conn:
+        await conn.run_sync(Table.metadata.create_all)
 
     yield
 
-    # await close_all_sessions()
-    # await ASYNC_ENGINE.dispose()
+    await close_all_sessions()
+    await ASYNC_ENGINE.dispose()
 
 
 app: FastAPI = FastAPI(
@@ -32,6 +34,8 @@ app: FastAPI = FastAPI(
     openapi_url=None
 )
 "Главное приложений FastAPI"
+
+app.include_router(api_rt)
 
 
 if __name__ == '__main__':

@@ -46,6 +46,13 @@ class PleaTable(Table):
     dateupd: Mapped[datetime] = mapped_column(DateTime, default=datetime.now)
 
 
+class UsersTable(Table):
+    __tablename__: list[str] = "users"
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    role: Mapped[str] = mapped_column(String, nullable=False)
+
+
 DICT_TRANSLATIONS: dict[str: str] = {
     'id': 'Идентификатор',
     'user_id': 'Идентификатор пользователя',

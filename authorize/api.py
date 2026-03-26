@@ -3,7 +3,6 @@ from datetime import timedelta
 from fastapi import APIRouter, Request, Depends
 from fastapi.responses import JSONResponse
 
-from core.config import limiter, RATE_LIMIT
 from core.schemas import UserContext
 
 from .database_utils import UsersManager
@@ -83,7 +82,7 @@ async def register_post_handler(
 
 
 @api_rt.post("/check")
-@limiter.limit(RATE_LIMIT)
+#@limiter.limit(RATE_LIMIT)
 async def check_jwt_post_handler(
     request: Request, # Необходим для мидлваря
     user: UserContext = Depends(get_current_user)

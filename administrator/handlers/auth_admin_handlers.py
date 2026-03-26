@@ -6,6 +6,7 @@ from core.config import (
     limiter,
     RATE_LIMIT,
     PLEA_SERVICE_URL,
+    NOTIFICATION_SERVICE_URL,
     SUCCESSFUL_CODE
 )
 from core.dependencies import authenticate_user
@@ -137,6 +138,48 @@ async def save_plea_post_handler(
             )
             if resp.status_code == SUCCESSFUL_CODE:
                 return JSONResponse({"ok": True, "plea": data})
+        except Exception as exc:
+            print(exc)
+    return JSONResponse({"ok": False}, 500)
+
+
+
+@administrator_rt.get("/vapid_key")
+async def vapid_key_post_handler(
+    request: Request
+):
+    """
+    Проверяет авторизацию администратора через зависимость authenticate_user
+    Проксирует GET запрос на получаение публичного ключа и возвращает результат запроса к сервису уведомлений
+
+    Args:
+        request (Request): Текущий HTTP-запрос (FastAPI).
+
+    Returns:
+        JSONResponse:
+            - `{"ok": True, "key": str}` - 200, в случае успеха возвращает введенные данные + id созданной заявки
+            - `{"ok": False}` - 500, в случае если код ответа от сервиса заявок не 200 или произошла ошибка
+    """
+    async with httpx.AsyncClient() as client:
+        try:
+            resp = await client.get(f"{NOTIFICATION_SERVICE_URL}/api/vapid_key", cookies=request.cookies)
+            if resp.status_code == SUCCESSFUL_CODE:
+                return JSONResponse(resp.json())
+        except Exception as exc:
+            print(exc)
+    return JSONResponse({"ok": False}, 500)
+
+
+@administrator_rt.post("/subscribe")
+async def subscribe_post_handler(
+    request: Request
+):
+    async with httpx.AsyncClient() as client:
+        try:
+            data = await request.json()
+            resp = await client.post(f"{NOTIFICATION_SERVICE_URL}/api/subscribe", json=data, cookies=request.cookies)
+            if resp.status_code == SUCCESSFUL_CODE:
+                return JSONResponse(resp.json())
         except Exception as exc:
             print(exc)
     return JSONResponse({"ok": False}, 500)

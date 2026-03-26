@@ -1,3 +1,6 @@
+import { requestPermission } from "./notifications.js"
+
+
 function openModal(innerHTML) {
     const modalBackground = document.getElementsByClassName("modalBackground")[0];
     const modalClose = document.getElementsByClassName("modalClose")[0];
@@ -37,6 +40,7 @@ async function openModalToSaveRow(rowId) {
 
 // Нажатие на кнопку "Заявки" в панели навигации
 async function onPleaClick() {
+    await requestPermission();
     const response = await fetch("/plea", {
         method: "GET"
     });
@@ -56,7 +60,6 @@ async function onPleaClick() {
 }
 
 
-document.addEventListener("DOMContentLoaded", function () {
+document.addEventListener("DOMContentLoaded",function () {
     document.getElementById("plea_btn").addEventListener("click", onPleaClick);
 })
-
