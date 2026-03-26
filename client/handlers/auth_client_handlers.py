@@ -5,6 +5,7 @@ from fastapi.responses import JSONResponse
 from core.dependencies import authenticate_user
 from core.config import (
     PLEA_SERVICE_URL,
+    NOTIFICATION_SERVICE_URL,
     SUCCESSFUL_CODE,
     limiter,
     RATE_LIMIT
@@ -28,7 +29,7 @@ async def index_get_handler(
         request (Request): Текущий HTTP-запрос (FastAPI).
 
     Returns:
-        - TemplateResponse: главная HTML-страница клиента
+        TemplateResponse: главная HTML-страница клиента
     """
     return TEMPLATES.TemplateResponse(request, "index.html")
 
@@ -46,7 +47,7 @@ async def plea_get_handler(
         request (Request): Текущий HTTP-запрос (FastAPI).
 
     Returns:
-        - TemplateResponse: часть страницы со списком заявок пользователя
+        TemplateResponse: часть страницы со списком заявок пользователя
     """
     async with httpx.AsyncClient() as client:
         try:
@@ -71,7 +72,7 @@ async def newplea_get_handler(
         request (Request): Текущий HTTP-запрос (FastAPI).
 
     Returns:
-        - TemplateResponse: часть страницы с выбором типа заявки
+        TemplateResponse: часть страницы с выбором типа заявки
     """
     async with httpx.AsyncClient() as client:
         try:
@@ -98,6 +99,16 @@ async def newplea_get_handler(
 async def plea_fields_post_handler(
     request: Request
 ):
+    """
+    Проверяет авторизацию клиента через зависимость authenticate_user
+    Отправляет запрос сервису заявок на получение полей заявки
+
+    Args:
+        request (Request): Текущий HTTP-запрос (FastAPI).
+
+    Returns:
+        TemplateResponse: часть страницы с конкретными полями для заявок
+    """
     data = await request.json()
     async with httpx.AsyncClient() as client:
         try:
@@ -124,8 +135,19 @@ async def plea_fields_post_handler(
 async def create_plea_post_handler(
     request: Request
 ):
+    """
+    Проверяет авторизацию клиента через зависимость authenticate_user
+    Отправляет запрос сервису заявок на создание заявки по введенным данным
+
+    Args:
+        request (Request): Текущий HTTP-запрос (FastAPI).
+
+    Returns:
+        JSONResponse:
+            - `{"ok": True, "data": dict}` - 200, в случае успеха возвращает введенные данные + id созданной заявки
+            - `{"ok": False}` - 500, в случае если код ответа от сервиса заявок не 200 или произошла ошибка
+    """
     data = await request.json()
-    print(f"create_plea_post_handler {data=}")
     async with httpx.AsyncClient() as client:
         try:
             resp = await client.post(f"{PLEA_SERVICE_URL}/api/create", json=data, cookies=request.cookies)
@@ -136,3 +158,46 @@ async def create_plea_post_handler(
         except Exception as exc:
             print(exc)
     return JSONResponse({"ok": False}, 500)
+
+
+@client_rt.get("/vapid_key")
+async def vapid_key_post_handler(
+    request: Request
+):
+    """
+    Проверяет авторизацию клиента через зависимость authenticate_user
+    Проксирует GET запрос на получаение публичного ключа и возвращает результат запроса к сервису уведомлений
+
+    Args:
+        request (Request): Текущий HTTP-запрос (FastAPI).
+
+    Returns:
+        JSONResponse:
+            - `{"ok": True, "key": str}` - 200, в случае успеха возвращает введенные данные + id созданной заявки
+            - `{"ok": False}` - 500, в случае если код ответа от сервиса заявок не 200 или произошла ошибка
+    """
+    async with httpx.AsyncClient() as client:
+        try:
+            resp = await client.get(f"{NOTIFICATION_SERVICE_URL}/api/vapid_key", cookies=request.cookies)
+            if resp.status_code == SUCCESSFUL_CODE:
+                return JSONResponse(resp.json())
+        except Exception as exc:
+            print(exc)
+    return JSONResponse({"ok": False}, 500)
+
+
+@client_rt.post("/subscribe")
+async def subscribe_post_handler(
+    request: Request
+):
+    async with httpx.AsyncClient() as client:
+        try:
+            data = await request.json()
+            resp = await client.post(f"{NOTIFICATION_SERVICE_URL}/api/subscribe", json=data, cookies=request.cookies)
+            if resp.status_code == SUCCESSFUL_CODE:
+                return JSONResponse(resp.json())
+        except Exception as exc:
+            print(exc)
+    return JSONResponse({"ok": False}, 500)
+
+

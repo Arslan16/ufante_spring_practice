@@ -138,3 +138,10 @@
 5. В `notifcations.manager` описал `NotificationManager` для отправки уведомлений
 6. В `notifications.database_utils` написал заглушку под будущий `SubscriptionManager`
 7. В `notifications.dependencies` описал зависимости - `async_session_generator` `get_notification_manager` `get_subscription_manager`
+
+
+## 25.03.2026 11:43
+
+1. Добавил логику запроса разрешения на уведомления и показ из MVP в `client.static.js`
+2. В `client.handlers.auth_client_handlers` добавил `endpoint` - `/subscribe` и `/vapid_key`
+3. Очистил `notifications` и оставил минимальный main.py для запуска
