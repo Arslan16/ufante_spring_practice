@@ -1,5 +1,3 @@
-import logging
-import sys
 import uvicorn
 
 from fastapi import FastAPI, Request
@@ -10,6 +8,7 @@ from slowapi.errors import RateLimitExceeded
 
 from .handlers import administrator_rt, unauth_administrator_rt
 from .config import HOST, PORT, PROJECT_NAME, STATIC_FILES, limiter
+from .logger import logger
 
 
 app: FastAPI = FastAPI(
@@ -38,11 +37,5 @@ async def unauthorized_response_handler(request: Request, exc: Exception):
 
 
 if __name__ == '__main__':
-    logging.basicConfig(level=logging.INFO, stream=sys.stdout)
-    # if HOST == "localhost":
+    logger.info("Приложение стартовало!")
     uvicorn.run(app, host=HOST, port=int(PORT))
-    # else:
-    #     uvicorn.run(app, host=HOST, port=int(PORT),
-    #         ssl_keyfile=f"/etc/letsencrypt/live/{HOST}/privkey.pem",
-    #         ssl_certfile=f"/etc/letsencrypt/live/{HOST}/fullchain.pem"
-    #     )

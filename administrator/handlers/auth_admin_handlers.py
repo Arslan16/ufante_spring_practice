@@ -11,6 +11,7 @@ from ..config import (
     SUCCESSFUL_CODE
 )
 from ..dependencies import authenticate_user
+from ..logger import logger
 
 
 administrator_rt: APIRouter = APIRouter(dependencies=[Depends(authenticate_user)])
@@ -31,6 +32,7 @@ async def index_get_handler(
     Returns:
         - TemplateResponse: главная HTML-страница клиента
     """
+    logger.info("Отправлена стартовая страница")
     return TEMPLATES.TemplateResponse(request, "index.html")
 
 

@@ -1,6 +1,53 @@
 version: '3.8'
 
 services:
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.13.4
+    container_name: elk_elasticsearch
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false
+      - ES_JAVA_OPTS=-Xms1g -Xmx1g
+    ports:
+      - "9200:9200"
+    volumes:
+      - es_data:/usr/share/elasticsearch/data
+    networks:
+      - backend
+
+  logstash:
+    image: docker.elastic.co/logstash/logstash:8.13.4
+    container_name: elk_logstash
+    depends_on:
+      - elasticsearch
+    volumes:
+      - ./conf/logstash:/usr/share/logstash/pipeline
+    ports:
+      - "5000:5000"
+    networks:
+      - backend
+
+  kibana:
+    image: docker.elastic.co/kibana/kibana:8.13.4
+    container_name: elk_kibana
+    depends_on:
+      - elasticsearch
+    environment:
+      - ELASTICSEARCH_HOSTS=http://elasticsearch:9200
+    ports:
+      - "5601:5601"
+    networks:
+      - backend
+
+  filebeat:
+    build:
+      context: ./conf/filebeat
+      dockerfile: Dockerfile
+    volumes:
+      - ./logs/administrator:/var/log/administrator:ro
+    depends_on:
+      - logstash
+
   authorize_database:
     image: postgres:15.17
     container_name: authorize_database
@@ -13,6 +60,8 @@ services:
     volumes:
       - authorize_postgres_data:/var/lib/postgresql/data
     restart: unless-stopped
+    networks:
+      - backend
 
   authorize_app:
     build:
@@ -28,6 +77,8 @@ services:
     ports:
       - "${AUTHORIZE_APP_PORT}:${AUTHORIZE_APP_PORT}"
     restart: unless-stopped
+    networks:
+      - backend
 
   notifications_database:
     image: postgres:15.17
@@ -41,8 +92,10 @@ services:
     volumes:
       - notifications_postgres_data:/var/lib/postgresql/data
     restart: unless-stopped
+    networks:
+      - backend
 
-  notifications:
+  notification_app:
     build:
       context: .
       dockerfile: notifications/Dockerfile
@@ -58,6 +111,8 @@ services:
     ports:
       - "${NOTIFICATIONS_APP_PORT}:${NOTIFICATIONS_APP_PORT}"
     restart: unless-stopped
+    networks:
+      - backend
 
   plea_database:
     image: postgres:15.17
@@ -71,8 +126,10 @@ services:
     volumes:
       - plea_postgres_data:/var/lib/postgresql/data
     restart: unless-stopped
+    networks:
+      - backend
 
-  plea:
+  plea_app:
     build:
       context: .
       dockerfile: plea/Dockerfile
@@ -89,8 +146,10 @@ services:
     ports:
       - "${PLEA_APP_PORT}:${PLEA_APP_PORT}"
     restart: unless-stopped
+    networks:
+      - backend
 
-  client:
+  client_app:
     build:
       context: .
       dockerfile: client/Dockerfile
@@ -105,8 +164,10 @@ services:
     ports:
       - "${CLIENT_PORT}:${CLIENT_PORT}"
     restart: unless-stopped
+    networks:
+      - backend
 
-  administrator:
+  administrator_app:
     build:
       context: .
       dockerfile: administrator/Dockerfile
@@ -122,8 +183,15 @@ services:
     ports:
       - "${ADMIN_PORT}:${ADMIN_PORT}"
     restart: unless-stopped
+    networks:
+      - backend
 
 volumes:
   authorize_postgres_data:
   plea_postgres_data:
   notifications_postgres_data:
+  es_data:
+
+networks:
+  backend:
+    driver: bridge
