@@ -32,3 +32,9 @@ PUBLIC_KEY_FILE = f"{CURRENT_DIR}/vapid_public.key"
 
 PRIVATE_KEY_FILE = f"{CURRENT_DIR}/vapid_private.key"
 "Путь к файлу где записан приватный ключ приложения"
+
+AUTHORIZE_SERVICE_URL: str = os.getenv("AUTHORIZE_SERVICE_URL", "http://authorize_app:8100")
+"Адрес сервиса авторизации для провекри jwt"
+
+SUCCESSFUL_CODE: int = 200
+"Код успешного ответа по HTTP"

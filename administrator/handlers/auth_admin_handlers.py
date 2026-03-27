@@ -2,15 +2,15 @@ import httpx
 from fastapi import APIRouter, Depends, Request
 from fastapi.responses import JSONResponse
 
-from core.config import (
+from ..config import (
+    TEMPLATES,
     limiter,
     RATE_LIMIT,
     PLEA_SERVICE_URL,
     NOTIFICATION_SERVICE_URL,
     SUCCESSFUL_CODE
 )
-from core.dependencies import authenticate_user
-from ..config import TEMPLATES
+from ..dependencies import authenticate_user
 
 
 administrator_rt: APIRouter = APIRouter(dependencies=[Depends(authenticate_user)])

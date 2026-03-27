@@ -1,7 +1,7 @@
 import asyncio
 import httpx
 
-from core.config import NOTIFICATION_SERVICE_URL
+from .config import NOTIFICATION_SERVICE_URL
 
 
 async def _send_notification(

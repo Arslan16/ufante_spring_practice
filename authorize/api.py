@@ -3,12 +3,10 @@ from datetime import timedelta
 from fastapi import APIRouter, Request, Depends
 from fastapi.responses import JSONResponse
 
-from core.schemas import UserContext
-
 from .database_utils import UsersManager
 from .dependencies import get_users_manager, get_current_user
 from .utils import create_access_token
-from .schemas import LoginDataModel
+from .schemas import LoginDataModel, UserContext
 from .models import UsersTable
 
 

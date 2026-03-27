@@ -2,12 +2,13 @@ from aiohttp import ClientResponse
 from fastapi import APIRouter, Depends
 from fastapi.responses import JSONResponse
 
-from core.dependencies import authenticate_user
-from core.schemas import UserContext
-
-from .schemas import Subscription, Notification
+from .schemas import Subscription, Notification, UserContext
 from .database_utils import SubscriptionManager
-from .dependencies import get_subscription_manager, get_notification_manager
+from .dependencies import (
+    authenticate_user,
+    get_subscription_manager,
+    get_notification_manager
+)
 from .manager import NotificationManager
 
 

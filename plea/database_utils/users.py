@@ -4,7 +4,7 @@ from sqlalchemy import insert, select, exists
 from sqlalchemy.sql import Insert, Select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from core.schemas import UserContext
+from ..schemas import UserContext
 from ..models import UsersTable
 
 

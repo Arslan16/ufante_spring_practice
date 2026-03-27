@@ -8,10 +8,10 @@ from fastapi import Request, Depends
 from fastapi.exceptions import HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from core.schemas import UserContext
 
 from .config import FASTAPI_ASYNC_SESSIONMAKER
 from .database_utils import UsersManager
+from .schemas import UserContext
 from .utils import decode_access_token
 
 

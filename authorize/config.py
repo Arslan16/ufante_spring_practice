@@ -2,6 +2,9 @@ import json
 import os
 
 from pathlib import Path
+
+from slowapi import Limiter
+from slowapi.util import get_remote_address
 from sqlalchemy.ext.asyncio import AsyncEngine, async_sessionmaker, create_async_engine
 
 
@@ -28,3 +31,9 @@ HOST: str = os.getenv("HOST", "localhost")
 
 PORT: int = int(os.getenv("PORT", "8001"))
 "Порт на котором будет запускаться FastAPI, по умолчанию 8001"
+
+limiter: Limiter = Limiter(key_func=get_remote_address)
+"""Ограничитель запросов для FastAPI для предотварщения спама и флуда"""
+
+RATE_LIMIT: str = "1/1second"
+"Допустимая частота запросов к сервисам"

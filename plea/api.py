@@ -4,12 +4,14 @@ from fastapi import APIRouter, Request, Depends
 from fastapi.responses import JSONResponse
 from sqlalchemy import RowMapping
 
-from core.dependencies import authenticate_user
-from core.schemas import UserContext
-
-from .dependencies import get_plea_manager, get_users_manager, auto_upsert_user
+from .dependencies import (
+    authenticate_user,
+    auto_upsert_user,
+    get_plea_manager,
+    get_users_manager,
+)
 from .database_utils import PleaManager, UsersManager
-from .schemas import CreatePlea, PleaId, UpdatePlea
+from .schemas import CreatePlea, PleaId, UpdatePlea, UserContext
 from .models import DICT_TRANSLATIONS, PleaTable
 from .notify import send_notification
 

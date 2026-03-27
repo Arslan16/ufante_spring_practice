@@ -1,6 +1,16 @@
+from enum import Enum
 from pydantic import BaseModel, Field
 
 from .models import DICT_TRANSLATIONS
+
+
+class UserContext(BaseModel):
+    class UserStatuses(Enum):
+        client = "client"
+        admin = "admin"
+    id: int
+    role: str
+
 
 class CreatePlea(BaseModel):
     text: str = Field(alias=DICT_TRANSLATIONS["text"])
