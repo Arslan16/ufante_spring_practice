@@ -35,6 +35,7 @@ async function onPleaTypeClick(pleaType) {
     if (response.ok) {
         let newPleaWorkZone = document.getElementById("newplea-workzone");
         newPleaWorkZone.innerHTML = await response.text();
+        document.getElementById("send_plea_btn").addEventListener("click", createPleaClick)
     } else {
         console.log(await response.text());
     }

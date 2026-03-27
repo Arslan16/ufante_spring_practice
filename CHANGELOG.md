@@ -163,3 +163,19 @@
 11. В `plea.api` сделал отправку уведомления при создании новой заявки
 12. В `plea.dependencies` описал зависимости `get_users_manager` (Менеджер пользователей) и `auto_upsert_user` для автообновления данных в таблице пользователей сервиса заявок
 13. В `plea.notify` описал методы `_send_notification` и `send_notification` для асинхронной отправки запроса в сервис уведомлений
+
+
+## 27.03.2026 13:09
+
+1. В `administrator.handlers.auth_admin_handlers` в `endpoint` `POST` `/plea` добавил извлечение возможных статусов заявок
+2. В `administrator.templates.plea` сделал `combobox` для статусов заявок
+3. В `notifications.api` реализовал `endpoint` `/notify` для отправки уведомлений
+4. В `notifications.database_utils` сделал функцию `get_subscription_info_by_user_id` для получения информации о подписках пользователя
+5. В `notifications.database_utils` сделал функцию `delete_subscription` для удаления неактуальных `endpoints` у пользователя
+6. В `notifications.manager` сделал функцию `gen_subscription_data` для генерации запрашиваемой сервером браузера структуры данных для отправки уведомлений
+7. В `notifications.schemas` создал pydantic модель `Notification` для `endpoint` `/notify`
+8. В `plea.database_utils.plea` создал функицю `get_avalaible_statuses` для получения возможных статусов заявок
+9. В `plea.api` в `endpoint` `/create` добавил передачу `cookie` при отправке уведомления
+10. В `plea.api` добавил отправку уведомления клиенту при обновлении заявки
+11. В `plea.api` добавил `/endpoint` `/statuses` для возможности получения возможных статусов заявок для админа
+12. В `plea.notify` изменил интерфейс функции `notify` под запрашиваемую сервером браузера структуры данных для отправки уведомлений и совместимости с `/notify` у сервиса уведомлений

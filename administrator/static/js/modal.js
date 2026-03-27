@@ -4,8 +4,10 @@ async function modalSaveOnClick(row_id) {
     var dataToSave = {"id": row_id};
     modalWindow.querySelectorAll("label").forEach(label => {
         var labelText = label.childNodes[0].textContent.trim();
-        var textArea = label.querySelector("textarea").value;
-        dataToSave[labelText] = textArea;
+        var textArea = label.querySelector("textarea, select");
+        if (textArea) {
+            dataToSave[labelText] = textArea.value;
+        }
     })
 
     const response = await fetch("./save_plea", {

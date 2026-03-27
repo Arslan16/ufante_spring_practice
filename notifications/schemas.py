@@ -10,3 +10,9 @@ class Subscription(BaseModel):
     endpoint: str
     keys: SubscriptionKeys
 
+
+class Notification(BaseModel):
+    recipients: list[int]
+    title: str
+    body: str
+    url: str

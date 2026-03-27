@@ -1,5 +1,7 @@
-from sqlalchemy import select, exists, insert
-from sqlalchemy.sql import Select, Insert
+from collections.abc import Sequence
+
+from sqlalchemy import select, exists, insert, delete
+from sqlalchemy.sql import Select, Insert, Delete
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from .models import UserSubscriptions
@@ -48,3 +50,30 @@ class SubscriptionManager:
         except Exception as exc:
             print(exc)
 
+    async def get_subscription_info_by_user_id(
+        self,
+        user_id: int
+    ) -> Sequence[UserSubscriptions]:
+        try:
+            stmt: Select = select(
+                UserSubscriptions
+            ).where(
+                UserSubscriptions.user_id == user_id
+            )
+            return await self.session.scalars(stmt)
+        except Exception as exc:
+            print(exc)
+
+    async def delete_subscription(
+        self,
+        subscription_id: int
+    ):
+        try:
+            stmt: Delete = delete(
+                UserSubscriptions
+            ).where(
+                UserSubscriptions.id == subscription_id
+            )
+            await self.session.execute(stmt)
+        except Exception as exc:
+            print(exc)

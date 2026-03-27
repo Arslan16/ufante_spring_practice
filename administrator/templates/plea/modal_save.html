@@ -2,7 +2,17 @@
     {% if field != 'id' %}
         <div>
             <label>{{ field }}
-                <textarea>{{ data[field] or '' }}</textarea>
+                {% if field == 'Статус заявки' %}
+                    <select name="status">
+                        {% for status in statuses %}
+                            <option value="{{ status }}" {% if data[field] == status %}selected{% endif %}>
+                                {{ status }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                {% else %}
+                    <textarea name="{{ field }}">{{ data[field] or '' }}</textarea>
+                {% endif %}
             </label>
         </div>
     {% endif %}

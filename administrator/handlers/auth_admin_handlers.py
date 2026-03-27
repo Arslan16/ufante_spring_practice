@@ -90,9 +90,16 @@ async def plea_post_handler(
             )
             plea: dict = resp.json()
             if "ok" in plea\
-            and plea["ok"] is True\
-            and "plea" in plea:
+                and plea["ok"] is True\
+                    and "plea" in plea:
                 plea = plea["plea"]
+                resp = await client.get(
+                    f"{PLEA_SERVICE_URL}/api/statuses",
+                    cookies=request.cookies
+                )
+                statuses: list[str] = []
+                if resp.status_code == SUCCESSFUL_CODE:
+                    statuses = resp.json()['statuses']
             else:
                 raise ValueError("Response Result is not ok!")
         except (httpx.RequestError, KeyError, ValueError) as exc:
@@ -107,6 +114,7 @@ async def plea_post_handler(
         context={
             "fields": plea.keys(),
             "data": plea,
+            "statuses": statuses,
             "row_id": data.get('id')
         }
     )
@@ -141,7 +149,6 @@ async def save_plea_post_handler(
         except Exception as exc:
             print(exc)
     return JSONResponse({"ok": False}, 500)
-
 
 
 @administrator_rt.get("/vapid_key")

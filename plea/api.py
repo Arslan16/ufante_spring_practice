@@ -1,6 +1,6 @@
 from collections.abc import Sequence
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Request, Depends
 from fastapi.responses import JSONResponse
 from sqlalchemy import RowMapping
 
@@ -46,6 +46,7 @@ async def get_list_pleasures(
 
 @api_rt.post("/create")
 async def create_plea(
+    request: Request,
     data: CreatePlea,
     user: UserContext = Depends(authenticate_user),
     manager: PleaManager = Depends(get_plea_manager),
@@ -74,7 +75,13 @@ async def create_plea(
     )
     if isinstance(plea_id, int):
         recipients: list[int] = await users_manager.get_user_ids_by_status(UserContext.UserStatuses.admin)
-        await send_notification(recipients, "Создана новая заявка!", {})
+        await send_notification(
+            recipients,
+            title="Новая заявка!",
+            body="Клиент создал новую заявку! Обновите страницу",
+            url="/",
+            cookies=request.cookies
+        )
         return JSONResponse({"ok": True, "id": plea_id})
     return JSONResponse({"ok": False}, 500)
 
@@ -141,17 +148,18 @@ async def get_plea_post_handler(
             - {"ok": True, "plea": dict} - в случае успеха  иначе {"ok": False, "error": str}
     """
     if user.role != UserContext.UserStatuses.admin.value:
-        return JSONResponse({"ok": False, "error": "Not Allowed"})
+        return JSONResponse({"ok": False, "error": "Not Allowed"}, status_code=403)
 
     plea: RowMapping = await manager.get_plea_by_id(data.id)
     if plea is None:
-        return JSONResponse({"ok": False, "error": "Not Found"})
+        return JSONResponse({"ok": False, "error": "Not Found"}, status_code=404)
     translated_plea: dict = {DICT_TRANSLATIONS[key]: plea[key] for key in plea}
-    return JSONResponse({"ok": True, "plea": translated_plea})
+    return JSONResponse({"ok": True, "plea": translated_plea}, status_code=200)
 
 
 @api_rt.post("/update")
 async def update_post_handler(
+    request: Request,
     data: UpdatePlea,
     user: UserContext = Depends(authenticate_user),
     manager: PleaManager = Depends(get_plea_manager)
@@ -180,4 +188,22 @@ async def update_post_handler(
         text=data.text,
         adress=data.adress
     )
+    await send_notification(
+        recipients=[int(data.user_id)] if data.user_id.isdigit() else [],
+        title="Ваша заявка изменена!",
+        body="Обновите страницу чтобы увидеть изменения",
+        url="/",
+        cookies=request.cookies
+    )
     return JSONResponse({"ok": result})
+
+
+@api_rt.get("/statuses")
+async def statuses_get_handler(
+    user: UserContext = Depends(authenticate_user),
+    manager: PleaManager = Depends(get_plea_manager)
+):
+    if user.role != UserContext.UserStatuses.admin.value:
+        return JSONResponse({"ok": False, "error": "Not Allowed"}, status_code=403)
+    statuses: list[str] = await manager.get_avalaible_statuses()
+    return JSONResponse({"statuses": statuses})

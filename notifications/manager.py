@@ -2,6 +2,7 @@ import base64
 import os
 import json
 
+from aiohttp import ClientResponse
 from cryptography.hazmat.primitives.asymmetric import ec
 from cryptography.hazmat.primitives import serialization
 from pywebpush import webpush_async
@@ -77,8 +78,8 @@ class NotificationManager:
         title: str,
         body: str,
         url: str = "/"
-    ):
-        await webpush_async(
+    ) -> str | ClientResponse:
+        response = await webpush_async(
             subscription_info=subscription_data,
             data=json.dumps({
                 "title": title,
@@ -88,6 +89,22 @@ class NotificationManager:
             vapid_private_key=self.VAPID_PRIVATE_KEY,
             vapid_claims={"sub": "mailto:test@test.com"}
         )
+        return response
+
+    def gen_subscription_data(
+        self,
+        endpoint: str,
+        auth: str,
+        p256dh: str
+    ) -> dict:
+        return {
+            "endpoint": endpoint,
+            "expirationTime": None,
+            "keys": {
+                "auth": auth,
+                "p256dh": p256dh
+            }
+        }
 
 manager: NotificationManager = NotificationManager(
     public_key_file=PUBLIC_KEY_FILE,

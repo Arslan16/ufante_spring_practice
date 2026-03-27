@@ -4,33 +4,39 @@ import httpx
 from core.config import NOTIFICATION_SERVICE_URL
 
 
-client = httpx.AsyncClient()
-
-
 async def _send_notification(
-    message: str,
-    payload: dict
+    recipients: list[int],
+    title: str,
+    body: str,
+    url: str,
+    cookies: dict[str, str]
 ):
-    async with client:
+    async with httpx.AsyncClient() as client:
         await client.post(
-            NOTIFICATION_SERVICE_URL,
+            f"{NOTIFICATION_SERVICE_URL}/api/notify",
             headers={
                 "Content-Type": "application/json"
             },
             json={
-                ""
-                "message": message,
-                "payload": payload
-            }
+                "recipients": recipients,
+                "title": title,
+                "body": body,
+                "url": url
+            },
+            cookies=cookies
         )
 
 
 async def send_notification(
     recipients: list[int],
-    message: str,
-    payload: dict
+    title: str,
+    body: str,
+    url: str,
+    cookies: dict[str, str]
 ):
     try:
-        await asyncio.to_thread(_send_notification, recipients, message, payload)
+        asyncio.create_task(
+            _send_notification(recipients, title, body, url, cookies)
+        )
     except Exception as exc:
         print(exc)

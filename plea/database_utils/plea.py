@@ -1,6 +1,6 @@
 from collections.abc import Sequence
 
-from sqlalchemy import select, insert, update, RowMapping, func
+from sqlalchemy import select, insert, update, RowMapping, func, desc
 from sqlalchemy.sql import Select, Insert, Update
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -44,6 +44,8 @@ class PleaManager:
                 PleaTypeTable, PleaTable.plea_type == PleaTypeTable.id
             ).join(
                 PleaStatusesTable, PleaTable.status == PleaStatusesTable.id
+            ).order_by(
+                desc(PleaTable.id)
             )
             if isinstance(user_id, int):
                 stmt = stmt.where(PleaTable.user_id == user_id)
@@ -216,3 +218,16 @@ class PleaManager:
         except Exception as exc:
             print(exc)
             return False
+
+    async def get_avalaible_statuses(
+        self
+    ) -> list[str]:
+        try:
+            stmt: Select = select(
+                PleaStatusesTable.name
+            )
+            result = await self.session.scalars(stmt)
+            return list(result)
+        except Exception as exc:
+            print(exc)
+            return []

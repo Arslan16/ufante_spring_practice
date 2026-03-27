@@ -1,25 +1,6 @@
 import { requestPermission } from "./notifications.js"
 
 
-function openModal(innerHTML) {
-    const modalBackground = document.getElementsByClassName("modalBackground")[0];
-    const modalClose = document.getElementsByClassName("modalClose")[0];
-    const modalWindow = document.getElementsByClassName("modalWindow")[0];
-    // делаем модальное окно видимым
-    modalBackground.style.display = "block";
-    modalWindow.innerHTML = innerHTML;
-    // нажатие на крестик закрытия модального окна
-    modalClose.addEventListener("click", function () {
-        modalBackground.style.display = "none";
-    });
-    modalBackground.addEventListener("click", function (event) {
-        if (event.target === modalBackground) {
-            modalBackground.style.display = "none";
-        }
-    });
-}
-
-
 async function openModalToSaveRow(rowId) {
     console.log(`openModalToSaveRow ${rowId}`)
     const response = await fetch("./plea", {
@@ -31,7 +12,21 @@ async function openModalToSaveRow(rowId) {
     });
 
     if (response.ok) {
-        openModal(await response.text())
+        const modalWindow = document.getElementsByClassName("modalWindow")[0];
+        modalWindow.innerHTML = await response.text();
+        const modalBackground = document.getElementsByClassName("modalBackground")[0];
+        modalBackground.style.display = "block";
+        const modalClose = document.querySelectorAll(".modalClose");
+        modalClose.forEach(element => {
+            element.addEventListener("click", function () {
+                modalBackground.style.display = "none";
+            })
+        });
+        modalBackground.addEventListener("click", function (event) {
+            if (event.target === modalBackground) {
+                modalBackground.style.display = "none";
+            }
+        });
     } else {
         console.log(response.text());
     }
