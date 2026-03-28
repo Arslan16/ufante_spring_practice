@@ -7,7 +7,7 @@ from cryptography.hazmat.primitives.asymmetric import ec
 from cryptography.hazmat.primitives import serialization
 from pywebpush import webpush_async
 
-from .config import PUBLIC_KEY_FILE, PRIVATE_KEY_FILE
+from config import PUBLIC_KEY_FILE, PRIVATE_KEY_FILE
 
 
 class NotificationManager:

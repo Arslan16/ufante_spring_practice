@@ -6,7 +6,7 @@ from fastapi import Request
 from loguru import logger as _logger
 from logging.handlers import SocketHandler
 
-from .config import PROJECT_NAME, LOGSTASH_HOST, LOGSTASH_PORT
+from config import PROJECT_NAME, LOGSTASH_HOST, LOGSTASH_PORT
 
 
 class CustomLogger:

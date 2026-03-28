@@ -6,10 +6,10 @@ from typing import Any
 from fastapi import Request, Depends, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from .config import FASTAPI_ASYNC_SESSIONMAKER, SUCCESSFUL_CODE, AUTHORIZE_SERVICE_URL
-from .database_utils import SubscriptionManager
-from .manager import NotificationManager, manager
-from .schemas import UserContext
+from config import FASTAPI_ASYNC_SESSIONMAKER, SUCCESSFUL_CODE, AUTHORIZE_SERVICE_URL
+from database_utils import SubscriptionManager
+from manager import NotificationManager, manager
+from schemas import UserContext
 
 
 async def async_session_generator() -> AsyncGenerator[Any, Any]:

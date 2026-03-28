@@ -8,8 +8,8 @@ from slowapi import _rate_limit_exceeded_handler
 from slowapi.middleware import SlowAPIMiddleware
 from slowapi.errors import RateLimitExceeded
 
-from .handlers import client_rt, unauth_client_rt
-from .config import HOST, PORT, PROJECT_NAME, STATIC_FILES, limiter
+from handlers import client_rt, unauth_client_rt
+from config import HOST, PORT, PROJECT_NAME, STATIC_FILES, limiter
 
 
 app: FastAPI = FastAPI(
@@ -39,10 +39,4 @@ async def unauthorized_response_handler(request: Request, exc: Exception):
 
 if __name__ == '__main__':
     logging.basicConfig(level=logging.INFO, stream=sys.stdout)
-    # if HOST == "localhost":
     uvicorn.run(app, host=HOST, port=int(PORT))
-    # else:
-    #     uvicorn.run(app, host=HOST, port=int(PORT),
-    #         ssl_keyfile=f"/etc/letsencrypt/live/{HOST}/privkey.pem",
-    #         ssl_certfile=f"/etc/letsencrypt/live/{HOST}/fullchain.pem"
-    #     )

@@ -4,7 +4,7 @@ from sqlalchemy import select, exists, insert, delete
 from sqlalchemy.sql import Select, Insert, Delete
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from .models import UserSubscriptions
+from models import UserSubscriptions
 
 
 class SubscriptionManager:

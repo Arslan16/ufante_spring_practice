@@ -3,8 +3,8 @@ import httpx
 from fastapi import Request
 from fastapi.exceptions import HTTPException
 
-from .config import AUTHORIZE_SERVICE_URL, SUCCESSFUL_CODE
-from .schemas import UserContext
+from config import AUTHORIZE_SERVICE_URL, SUCCESSFUL_CODE
+from schemas import UserContext
 
 
 async def authenticate_user(request: Request) -> UserContext:

@@ -4,9 +4,9 @@ from sqlalchemy import insert, select, exists
 from sqlalchemy.sql import Insert, Select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from .schemas import UserContext
-from .models import UsersTable
-from .logger import logger
+from schemas import UserContext
+from models import UsersTable
+from logger import logger
 
 
 class UsersManager:

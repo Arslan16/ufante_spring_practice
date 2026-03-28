@@ -2,7 +2,11 @@ import json
 import os
 from pathlib import Path
 
-from sqlalchemy.ext.asyncio import AsyncEngine, async_sessionmaker, create_async_engine
+from sqlalchemy.ext.asyncio import (
+    AsyncEngine,
+    async_sessionmaker,
+    create_async_engine
+)
 
 
 CURRENT_DIR: Path = Path(__file__).resolve().parent

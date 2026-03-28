@@ -3,7 +3,7 @@ import jwt.exceptions
 from datetime import datetime, timedelta
 from fastapi.exceptions import HTTPException
 
-from .config import JWT_SECRET
+from config import JWT_SECRET
 
 
 def create_access_token(

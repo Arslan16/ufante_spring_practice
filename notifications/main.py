@@ -6,9 +6,9 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from sqlalchemy.ext.asyncio import close_all_sessions
 
-from .api import api_rt
-from .config import ASYNC_ENGINE, HOST, PORT, PROJECT_NAME
-from .models import Table
+from api import api_rt
+from config import ASYNC_ENGINE, HOST, PORT, PROJECT_NAME
+from models import Table
 
 
 @asynccontextmanager

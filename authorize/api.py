@@ -3,12 +3,12 @@ from datetime import timedelta
 from fastapi import APIRouter, Request, Depends
 from fastapi.responses import JSONResponse
 
-from .database_utils import UsersManager
-from .dependencies import get_users_manager, get_current_user
-from .utils import create_access_token
-from .schemas import LoginDataModel, UserContext
-from .models import UsersTable
-from .logger import logger
+from database_utils import UsersManager
+from dependencies import get_users_manager, get_current_user
+from utils import create_access_token
+from schemas import LoginDataModel, UserContext
+from models import UsersTable
+from logger import logger
 
 
 api_rt = APIRouter(prefix="/api")

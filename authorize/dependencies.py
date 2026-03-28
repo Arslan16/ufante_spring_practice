@@ -9,11 +9,11 @@ from fastapi.exceptions import HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
 
 
-from .config import FASTAPI_ASYNC_SESSIONMAKER
-from .database_utils import UsersManager
-from .schemas import UserContext
-from .logger import logger
-from .utils import decode_access_token
+from config import FASTAPI_ASYNC_SESSIONMAKER
+from database_utils import UsersManager
+from schemas import UserContext
+from logger import logger
+from utils import decode_access_token
 
 
 def get_current_user(request: Request) -> UserContext | HTTPException:

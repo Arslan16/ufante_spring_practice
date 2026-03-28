@@ -3,9 +3,9 @@ from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse
 from fastapi.exceptions import HTTPException
 
-from ..utils import transfer_cookie
-from ..config import TEMPLATES, AUTHORIZE_SERVICE_URL, SUCCESSFUL_CODE
-from ..logger import logger
+from utils import transfer_cookie
+from config import TEMPLATES, AUTHORIZE_SERVICE_URL, SUCCESSFUL_CODE
+from logger import logger
 
 
 unauth_administrator_rt: APIRouter = APIRouter()

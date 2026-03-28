@@ -3,7 +3,7 @@ import httpx
 from fastapi import APIRouter, Request, Depends
 from fastapi.responses import JSONResponse
 
-from ..config import (
+from config import (
     TEMPLATES,
     PLEA_SERVICE_URL,
     NOTIFICATION_SERVICE_URL,
@@ -11,7 +11,7 @@ from ..config import (
     limiter,
     RATE_LIMIT
 )
-from ..dependencies import authenticate_user
+from dependencies import authenticate_user
 
 
 client_rt: APIRouter = APIRouter(dependencies=[Depends(authenticate_user)])

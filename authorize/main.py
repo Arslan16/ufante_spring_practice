@@ -7,10 +7,10 @@ from slowapi import _rate_limit_exceeded_handler
 from slowapi.middleware import SlowAPIMiddleware
 from slowapi.errors import RateLimitExceeded
 
-from .api import api_rt
-from .models import Table
-from .schemas import UserContext
-from .config import (
+from api import api_rt
+from models import Table
+from schemas import UserContext
+from config import (
     ASYNC_ENGINE,
     FASTAPI_ASYNC_SESSIONMAKER,
     HOST,
@@ -18,7 +18,7 @@ from .config import (
     PROJECT_NAME,
     limiter
 )
-from .database_utils import UsersManager
+from database_utils import UsersManager
 
 
 @asynccontextmanager

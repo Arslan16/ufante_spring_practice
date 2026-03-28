@@ -6,9 +6,9 @@ from slowapi import _rate_limit_exceeded_handler
 from slowapi.middleware import SlowAPIMiddleware
 from slowapi.errors import RateLimitExceeded
 
-from .handlers import administrator_rt, unauth_administrator_rt
-from .config import HOST, PORT, PROJECT_NAME, STATIC_FILES, limiter
-from .logger import logger
+from handlers import administrator_rt, unauth_administrator_rt
+from config import HOST, PORT, PROJECT_NAME, STATIC_FILES, limiter
+from logger import logger
 
 
 app: FastAPI = FastAPI(

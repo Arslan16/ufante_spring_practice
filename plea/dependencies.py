@@ -6,9 +6,9 @@ from typing import Any
 from fastapi import Depends, Request, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from .config import FASTAPI_ASYNC_SESSIONMAKER, AUTHORIZE_SERVICE_URL, SUCCESSFUL_CODE
-from .database_utils import PleaManager, UsersManager
-from .schemas import UserContext
+from config import FASTAPI_ASYNC_SESSIONMAKER, AUTHORIZE_SERVICE_URL, SUCCESSFUL_CODE
+from database_utils import PleaManager, UsersManager
+from schemas import UserContext
 
 
 async def async_session_generator() -> AsyncGenerator[Any, Any]:

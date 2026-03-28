@@ -2,14 +2,14 @@ from aiohttp import ClientResponse
 from fastapi import APIRouter, Depends
 from fastapi.responses import JSONResponse
 
-from .schemas import Subscription, Notification, UserContext
-from .database_utils import SubscriptionManager
-from .dependencies import (
+from schemas import Subscription, Notification, UserContext
+from database_utils import SubscriptionManager
+from dependencies import (
     authenticate_user,
     get_subscription_manager,
     get_notification_manager
 )
-from .manager import NotificationManager
+from manager import NotificationManager
 
 
 api_rt: APIRouter = APIRouter(prefix="/api", dependencies=[Depends(authenticate_user)])

@@ -1,7 +1,7 @@
 from enum import Enum
 from pydantic import BaseModel, Field
 
-from .models import DICT_TRANSLATIONS
+from models import DICT_TRANSLATIONS
 
 
 class UserContext(BaseModel):

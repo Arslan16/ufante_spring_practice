@@ -9,9 +9,9 @@ from slowapi import _rate_limit_exceeded_handler
 from slowapi.middleware import SlowAPIMiddleware
 from slowapi.errors import RateLimitExceeded
 
-from .api import api_rt
-from .models import Table
-from .config import ASYNC_ENGINE, HOST, PORT, PROJECT_NAME, limiter
+from api import api_rt
+from models import Table
+from config import ASYNC_ENGINE, HOST, PORT, PROJECT_NAME, limiter
 
 
 @asynccontextmanager
