@@ -8,6 +8,6 @@ COPY pyproject.toml uv.lock ./
 
 RUN uv sync --frozen
 
-COPY . .
+COPY client/ ./client
 
 CMD ["uv", "run", "python", "-m", "client.main"]
