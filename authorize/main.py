@@ -1,5 +1,3 @@
-import logging
-import sys
 import uvicorn
 
 from contextlib import asynccontextmanager
@@ -11,7 +9,16 @@ from slowapi.errors import RateLimitExceeded
 
 from .api import api_rt
 from .models import Table
-from .config import ASYNC_ENGINE, HOST, PORT, PROJECT_NAME, limiter
+from .schemas import UserContext
+from .config import (
+    ASYNC_ENGINE,
+    FASTAPI_ASYNC_SESSIONMAKER,
+    HOST,
+    PORT,
+    PROJECT_NAME,
+    limiter
+)
+from .database_utils import UsersManager
 
 
 @asynccontextmanager
@@ -23,6 +30,11 @@ async def lifespan(app: FastAPI):
     async with ASYNC_ENGINE.begin() as conn:
         await conn.run_sync(Table.metadata.create_all)
 
+    async with FASTAPI_ASYNC_SESSIONMAKER() as session:
+        manager = UsersManager(session)
+        if not await manager.is_user_exists("admin"):
+            await manager.create_user("admin", "admin", UserContext.UserStatuses.admin.value)
+            await session.commit()
     yield
 
     await close_all_sessions()
@@ -45,11 +57,4 @@ app.include_router(api_rt)
 
 
 if __name__ == '__main__':
-    logging.basicConfig(level=logging.INFO, stream=sys.stdout)
-    # if HOST == "localhost":
     uvicorn.run(app, host=HOST, port=int(PORT))
-    # else:
-    #     uvicorn.run(app, host=HOST, port=int(PORT),
-    #         ssl_keyfile=f"/etc/letsencrypt/live/{HOST}/privkey.pem",
-    #         ssl_certfile=f"/etc/letsencrypt/live/{HOST}/fullchain.pem"
-    #     )

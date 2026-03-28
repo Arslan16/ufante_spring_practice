@@ -37,3 +37,9 @@ limiter: Limiter = Limiter(key_func=get_remote_address)
 
 RATE_LIMIT: str = "1/1second"
 "Допустимая частота запросов к сервисам"
+
+LOGSTASH_HOST: str = os.getenv("LOGSTASH_HOST")
+"Хост (контейнер) в котором запущен logstash для отправки логов"
+
+LOGSTASH_PORT: int = int(os.getenv("LOGSTASH_PORT"))
+"Пор на котором котором запущен logstash для отправки логов"

@@ -35,7 +35,10 @@ async def bad_response_handler(request: Request, exc: Exception):
 async def unauthorized_response_handler(request: Request, exc: Exception):
     return RedirectResponse("/login", 307)
 
+@app.exception_handler(Exception)
+async def exception_handler(request: Request, exc: Exception):
+    logger.exception(exc, logger.get_request_info(request))
+
 
 if __name__ == '__main__':
-    logger.info("Приложение стартовало!")
     uvicorn.run(app, host=HOST, port=int(PORT))

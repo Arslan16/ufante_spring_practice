@@ -65,8 +65,7 @@ async def notify_post_handler(
                     body=data.body,
                     url=data.url
                 )
-                if isinstance(response, ClientResponse):
-                    if response.status in (404, 410):
-                        await subscription_manager.delete_subscription(subscription.id)
+                if isinstance(response, ClientResponse) and response.status in (404, 410):
+                    await subscription_manager.delete_subscription(subscription.id)
             except Exception as exc:
                 print(exc)

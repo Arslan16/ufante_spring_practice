@@ -6,6 +6,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from .schemas import UserContext
 from .models import UsersTable
+from .logger import logger
 
 
 class UsersManager:
@@ -36,7 +37,7 @@ class UsersManager:
             )
             return await self.session.scalar(stmt)
         except Exception as exc:
-            print(exc)
+            logger.exception(exc, {"login": login})
             return True # Чтоб не было регистраций, пока есть ошибки
 
     async def create_user(
@@ -68,7 +69,7 @@ class UsersManager:
             user_id = await self.session.scalar(stmt)
             return user_id
         except Exception as exc:
-            print(exc)
+            logger.exception(exc, {"login": login, "role": role})
 
     async def is_password_correct(
         self,
@@ -96,7 +97,7 @@ class UsersManager:
             )
             return await self.session.scalar(stmt)
         except Exception as exc:
-            print(exc)
+            logger.exception(exc, {"login": login})
             return False
 
     async def get_user_by_login(
@@ -120,5 +121,5 @@ class UsersManager:
             )
             return await self.session.scalar(stmt)
         except Exception as exc:
-            print(exc)
+            logger.exception(exc, {"login": login})
             return None

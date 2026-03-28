@@ -185,3 +185,16 @@
 
 1. Удалил `core`, все необходимые для работы функции и переменные продублировал в каждый сервис
 2. В `requestPermission` в `client.static.js.notifications.js` и `administrator.static.js.notifications.js` добавил `try` `catch`
+
+
+## 28.03.2026 23:33
+
+Заработал `ELK Stack` - логируются сервисы `administrator` и `authorize`
+
+1. Добавил в `compose.yml` сервисы ELK и переменные окружения `LOGSTASH_HOST` и `LOGSTASH_PORT` для каждого приложения
+2. Для сервисов `administrator` и `authorize` (Для каждого в папках конкретного сервиса):
+    - Написал логер в `logger.py`
+    - В `config` добавил переменные `LOGSTASH_HOST` и `LOGSTASH_PORT`
+    - В `handlers` / `api` логировал события в каждом `endpoint`
+3. В `notifications.api` в `notify_post_handler` 2 вложенных `if` объединил через `and`
+4. Пересобрал `conf.logstash.logstash.conf`

@@ -1,11 +1,11 @@
 import httpx
-import json
 from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse
 from fastapi.exceptions import HTTPException
 
 from ..utils import transfer_cookie
 from ..config import TEMPLATES, AUTHORIZE_SERVICE_URL, SUCCESSFUL_CODE
+from ..logger import logger
 
 
 unauth_administrator_rt: APIRouter = APIRouter()
@@ -39,6 +39,7 @@ async def login_get_handler(
     Returns:
         TemplateResponse: HTML-страница с полями ввода логина и пароля, для авторизации
     """
+    logger.info("Отправлена страница входа", data=logger.get_request_info(request))
     return TEMPLATES.TemplateResponse(request, "login.html")
 
 
@@ -55,21 +56,20 @@ async def login_post_handler(request: Request):
         - TemplateResponse: главная HTML-страница клиента
         - JSONResponse `{"error": str}` с кодом 401
     """
-    auth_service_url = f"{AUTHORIZE_SERVICE_URL}/api/login"
-    cookies = request.cookies
-    data = await request.json()
     async with httpx.AsyncClient() as client:
         try:
             auth_response: httpx.Response = await client.post(
-                auth_service_url,
+                f"{AUTHORIZE_SERVICE_URL}/api/login",
                 headers={"Content-Type": "application/json"},
-                cookies=cookies,
-                data=json.dumps(data)
+                cookies=request.cookies,
+                json=await request.json()
             )
         except httpx.RequestError as exc:
             raise HTTPException(status_code=503, detail="Authorization service unavailable") from exc
 
     if auth_response.status_code == SUCCESSFUL_CODE:
+        logger.info("Авторизация успешна!", logger.get_request_info(request))
         return transfer_cookie(auth_response, TEMPLATES.TemplateResponse(request, "index.html"))
     else:
+        logger.error("Авторизация провалена!", logger.get_request_info(request))
         return JSONResponse(content={"error": "Неверный логин или пароль"}, status_code=401)
