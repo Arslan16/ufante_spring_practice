@@ -13,6 +13,8 @@ from models import (
 
 
 class PleaManager:
+    DEFAULT_PLEA_STATUS: str = "Отправлено"
+
     def __init__(self, session: AsyncSession):
         self.session = session
 
@@ -231,3 +233,19 @@ class PleaManager:
         except Exception as exc:
             print(exc)
             return []
+
+    async def create_plea_status(
+        self,
+        name: str
+    ) -> int | None:
+        try:
+            stmt: Insert = insert(
+                PleaStatusesTable
+            ).values(
+                name=name
+            ).returning(
+                PleaStatusesTable.id
+            )
+            return await self.session.scalar(stmt)
+        except Exception as exc:
+            print(exc)

@@ -163,6 +163,7 @@ services:
       PORT: ${CLIENT_PORT}
       AUTHORIZE_SERVICE_URL: http://authorize_app:${AUTHORIZE_APP_PORT}
       PLEA_SERVICE_URL: http://plea_app:${PLEA_APP_PORT}
+      NOTIFICATION_SERVICE_URL: http://notification_app:${NOTIFICATIONS_APP_PORT}
       LOGSTASH_HOST: logstash_ufanet
       LOGSTASH_PORT: ${LOGSTASH_PORT}
     ports:

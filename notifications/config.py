@@ -37,8 +37,14 @@ PUBLIC_KEY_FILE = f"{CURRENT_DIR}/vapid_public.key"
 PRIVATE_KEY_FILE = f"{CURRENT_DIR}/vapid_private.key"
 "Путь к файлу где записан приватный ключ приложения"
 
-AUTHORIZE_SERVICE_URL: str = os.getenv("AUTHORIZE_SERVICE_URL", "http://authorize_app:8100")
+AUTHORIZE_SERVICE_URL: str = os.getenv("AUTHORIZE_SERVICE_URL")
 "Адрес сервиса авторизации для провекри jwt"
 
 SUCCESSFUL_CODE: int = 200
 "Код успешного ответа по HTTP"
+
+LOGSTASH_HOST: str = os.getenv("LOGSTASH_HOST")
+"Хост (контейнер) в котором запущен logstash для отправки логов"
+
+LOGSTASH_PORT: int = int(os.getenv("LOGSTASH_PORT"))
+"Пор на котором котором запущен logstash для отправки логов"

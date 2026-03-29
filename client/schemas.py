@@ -8,3 +8,8 @@ class UserContext(BaseModel):
         admin = "admin"
     id: int
     role: str
+
+
+class Registration(BaseModel):
+    login: str
+    password: str

@@ -67,7 +67,7 @@ async def create_plea(
             - {"ok": True, "id": int} - в случае успеха  иначе {"ok": False}
     """
     pleasure_type_id: int | None = await manager.get_plea_type_id_by_name(data.type)
-    pleasure_status_id: int | None = await manager.get_status_id("Отправлено") # Хардкод тк неизвестны возможные статусы
+    pleasure_status_id: int | None = await manager.get_status_id(manager.DEFAULT_PLEA_STATUS)
     plea_id: int | None = await manager.create_plea(
         user.id,
         pleasure_type_id,

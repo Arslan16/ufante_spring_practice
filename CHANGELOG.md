@@ -198,3 +198,13 @@
     - В `handlers` / `api` логировал события в каждом `endpoint`
 3. В `notifications.api` в `notify_post_handler` 2 вложенных `if` объединил через `and`
 4. Пересобрал `conf.logstash.logstash.conf`
+
+
+## 29.03.2026 19:45
+
+1. В `client.handlers.auth_client_handlers` `endpoint` `/newplea` переименовал в `types`
+2. Для сервисов `client` и `notifications` (Для каждого в папках конкретного сервиса):
+    - Написал логер в `logger.py`
+    - В `config` добавил переменные `LOGSTASH_HOST` и `LOGSTASH_PORT`
+    - В `handlers` / `api` логировал события в каждом `endpoint`
+3. В `notifications.database_utils` в `except` заменил `print` на `logger.exception`

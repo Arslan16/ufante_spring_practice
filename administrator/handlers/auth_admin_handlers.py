@@ -32,7 +32,7 @@ async def index_get_handler(
     Returns:
         - TemplateResponse: главная HTML-страница клиента
     """
-    logger.info("Отправлена стартовая страница", logger.get_request_info(request))
+    logger.info("Отправлена главная страница", logger.get_request_info(request))
     return TEMPLATES.TemplateResponse(request, "index.html")
 
 
@@ -55,10 +55,16 @@ async def plea_get_handler(
         try:
             resp = await client.get(f"{PLEA_SERVICE_URL}/api/list", cookies=request.cookies)
             pleas = resp.json()
+            logger.info(
+                "Получен список заявок",
+                {
+                    "request": logger.get_request_info(request),
+                    "last_3_items": pleas[:-3]
+                }
+            )
         except Exception as exc:
             logger.error(exc, logger.get_request_info(request))
             pleas = []
-    logger.info("Получен список заявок", {"request": logger.get_request_info(request), "last_plea": pleas[:-3]})
     return TEMPLATES.TemplateResponse(
         request,
         "plea/index.html",
@@ -95,14 +101,17 @@ async def plea_post_handler(
             if "ok" in plea\
                 and plea["ok"] is True\
                     and "plea" in plea:
+
                 plea = plea["plea"]
                 resp = await client.get(
                     f"{PLEA_SERVICE_URL}/api/statuses",
                     cookies=request.cookies
                 )
                 statuses: list[str] = []
+
                 if resp.status_code == SUCCESSFUL_CODE:
                     statuses = resp.json()['statuses']
+
             else:
                 raise ValueError("Response Result is not ok!")
         except (httpx.RequestError, KeyError, ValueError) as exc:
@@ -181,6 +190,11 @@ async def vapid_key_post_handler(
             if resp.status_code == SUCCESSFUL_CODE:
                 logger.info("Получен vapid ключ", logger.get_request_info(request))
                 return JSONResponse(resp.json())
+            else:
+                logger.error("Ошибка при получении vapid ключа", {
+                    "request": logger.get_request_info(request),
+                    "status_code": resp.status_code
+                })
         except Exception as exc:
             logger.exception(exc, logger.get_request_info(request))
     return JSONResponse({"ok": False}, 500)

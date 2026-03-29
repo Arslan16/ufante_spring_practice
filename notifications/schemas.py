@@ -25,3 +25,8 @@ class Notification(BaseModel):
     title: str
     body: str
     url: str
+
+
+class NotificationResult(BaseModel):
+    success: bool
+    status_code: int | None = None
