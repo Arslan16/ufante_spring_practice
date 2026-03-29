@@ -208,3 +208,9 @@
     - В `config` добавил переменные `LOGSTASH_HOST` и `LOGSTASH_PORT`
     - В `handlers` / `api` логировал события в каждом `endpoint`
 3. В `notifications.database_utils` в `except` заменил `print` на `logger.exception`
+
+
+## 29.03.2026  23:02
+
+1. В `plea` создал `logger`
+2. В `plea.config` добавил переменные `LOGSTASH_HOST` и `LOGSTASH_PORT`

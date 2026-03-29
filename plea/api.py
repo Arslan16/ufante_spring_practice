@@ -14,6 +14,7 @@ from database_utils import PleaManager, UsersManager
 from schemas import CreatePlea, PleaId, UpdatePlea, UserContext
 from models import DICT_TRANSLATIONS, PleaTable
 from notify import send_notification
+from logger import logger
 
 
 api_rt: APIRouter = APIRouter(prefix="/api", dependencies=[Depends(auto_upsert_user)])
@@ -22,16 +23,16 @@ api_rt: APIRouter = APIRouter(prefix="/api", dependencies=[Depends(auto_upsert_u
 
 @api_rt.get("/list")
 async def get_list_pleasures(
+    request: Request,
     user: UserContext = Depends(authenticate_user),
     manager: PleaManager = Depends(get_plea_manager)
 ) -> JSONResponse:
     """
     Обрабатывает GET-запрос на получение данных заявок из базы.
 
-    Функция:
-
     Args:
-        user (int): проверка авторизации у сервиса авторизации.
+        request (Request): Текущий HTTP запрос
+        user (UserContext): Информация о пользователе
         manager (PleaManager): Менеджер для управления заявками
 
     Returns:
@@ -43,7 +44,17 @@ async def get_list_pleasures(
         pleasures: Sequence[RowMapping] = await manager.get_list(user.id)
     elif user.role == "admin":
         pleasures: Sequence[RowMapping] = await manager.get_list()
-    return JSONResponse([dict(plea) for plea in pleasures], status_code=200)
+    pleasures: list[dict] = [dict(plea) for plea in pleasures]
+    logger.info(
+        "Отправлен список заявок",
+        {
+            "request": logger.get_request_info(request),
+            "user_id": user.id,
+            "role": user.role,
+            "count": len(pleasures)
+        }
+    )
+    return JSONResponse(pleasures, status_code=200)
 
 
 @api_rt.post("/create")
@@ -205,6 +216,18 @@ async def statuses_get_handler(
     user: UserContext = Depends(authenticate_user),
     manager: PleaManager = Depends(get_plea_manager)
 ):
+    """
+    Обрабатывает GET-запрос на получение списка возможных статусов заявок
+
+    Args:
+        user (int): проверка авторизации у сервиса авторизации.
+        manager (PleaManager): Менеджер для управления заявками
+
+    Returns:
+        JSONResponse:
+            - `{"statuses": list[dict]}` - список возможных статусов заявок
+            - `{"ok": False, "error": str}` - 403 если пользователь не админ
+    """
     if user.role != UserContext.UserStatuses.admin.value:
         return JSONResponse({"ok": False, "error": "Not Allowed"}, status_code=403)
     statuses: list[str] = await manager.get_avalaible_statuses()
