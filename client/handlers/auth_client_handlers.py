@@ -7,6 +7,7 @@ from config import (
     TEMPLATES,
     PLEA_SERVICE_URL,
     NOTIFICATION_SERVICE_URL,
+    NEWS_SERVICE_URL,
     SUCCESSFUL_CODE,
     limiter,
     RATE_LIMIT
@@ -293,3 +294,61 @@ async def subscribe_post_handler(
         except Exception as exc:
             logger.exception(exc, logger.get_request_info(request))
     return JSONResponse({"ok": False}, 500)
+
+
+@client_rt.get("/news")
+@limiter.limit(RATE_LIMIT)
+async def news_get_handler(
+    request: Request
+):
+    """
+    Проверяет авторизацию администратора через зависимость authenticate_user
+    Отправляет запрос сервису новостей на получение всего списка новостей
+
+    Args:
+        request (Request): Текущий HTTP-запрос (FastAPI).
+
+    Returns:
+        - TemplateResponse: часть страницы со списком новостей пользователя
+    """
+    async with httpx.AsyncClient() as client:
+        try:
+            resp = await client.get(f"{NEWS_SERVICE_URL}/api/list", cookies=request.cookies)
+            news = resp.json()
+            logger.info(
+                "Получен список новостей",
+                {
+                    "request": logger.get_request_info(request),
+                    "count": len(news)
+                }
+            )
+        except Exception as exc:
+            logger.error(exc, logger.get_request_info(request))
+            news = []
+    return TEMPLATES.TemplateResponse(
+        request,
+        "news/index.html",
+        context={
+            "news": news
+        }
+    )
+
+@client_rt.post("/read_news")
+async def read_news_post_handler(
+    request: Request
+):
+    async with httpx.AsyncClient() as client:
+        try:
+            data = await request.json()
+            resp = await client.post(f"{NEWS_SERVICE_URL}/api/get_news", json=data, cookies=request.cookies)
+            resp_data = resp.json()
+            logger._logger.debug(f" {logger.service_name} read_news_post_handler {resp_data=}")
+            return TEMPLATES.TemplateResponse(
+                request,
+                "news/news_reader.html",
+                resp_data
+            )
+        except Exception as exc:
+            logger.error(exc, logger.get_request_info(request))
+    return JSONResponse({"ok": False}, status_code=500)
+

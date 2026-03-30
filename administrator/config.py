@@ -35,6 +35,9 @@ PLEA_SERVICE_URL: str = os.getenv("PLEA_SERVICE_URL")
 NOTIFICATION_SERVICE_URL: str = os.getenv("NOTIFICATION_SERVICE_URL")
 "Адрес сервиса уведомлений"
 
+NEWS_SERVICE_URL: str = os.getenv("NEWS_SERVICE_URL")
+"Адрес сервиса новостей"
+
 SUCCESSFUL_CODE: int = 200
 "Код успешного ответа по HTTP"
 

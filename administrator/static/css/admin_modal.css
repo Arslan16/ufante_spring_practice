@@ -30,17 +30,18 @@ select option {
     overflow-x: scroll;
 }
 
-.modalNotification {
-    display: none;
+.modalNews {
     position: absolute;
-    width: 35vh;
-    height: 50vh;
-    top: 15vh;
-    left: calc(45%);
-    border: 1px solid black;
+    width: 120vh;
+    height: 70vh;
+    top: 10vh;
+    left: 50%;
+    transform: translateX(-50%);
+    border-radius: 10px;
     background-color: rgb(255, 255, 255);
     cursor: default;
     padding: 40px 20px;
+    overflow-x: scroll;
 }
 
 .modalClose {

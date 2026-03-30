@@ -1,5 +1,5 @@
 import { requestPermission } from "./notifications.js"
-
+import { onNewsClick } from "./news.js"
 
 async function createPleaClick() {
     let newPleaWorkZone = document.getElementById("newplea-workzone");
@@ -49,7 +49,7 @@ async function onNewPleaClick() {
     });
 
     if (response.ok) {
-        let pleaPage = document.getElementById("plea");
+        let pleaPage = document.getElementById("placeholder");
         pleaPage.innerHTML = await response.text();
         //  Заполнение типами возможных заявок
         pleaPage.querySelectorAll('li').forEach(element => {
@@ -68,7 +68,7 @@ async function onPleaClick() {
     });
 
     if (response.ok) {
-        let pleaPage = document.getElementById("plea");
+        let pleaPage = document.getElementById("placeholder");
         pleaPage.innerHTML = await response.text();
         document.getElementById("newplea_btn").addEventListener("click", onNewPleaClick);
     } else {
@@ -78,4 +78,5 @@ async function onPleaClick() {
 
 document.addEventListener("DOMContentLoaded", function () {
     document.getElementById("plea_btn").addEventListener("click", onPleaClick);
+    document.getElementById("news_btn").addEventListener("click", onNewsClick);
 })

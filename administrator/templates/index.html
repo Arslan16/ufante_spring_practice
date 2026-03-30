@@ -1,13 +1,15 @@
 <!DOCTYPE html>
 <html>
     <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width,initial-scale=1">
-    <link rel="stylesheet" type="text/css" href="{{ url_for('static', path='css/base.css') }}">
-    <link rel="stylesheet" type="text/css" href="{{ url_for('static', path='css/plea.css') }}">
-    <link rel="stylesheet" type="text/css" href="{{ url_for('static', path='css/admin_modal.css') }}">
-    <script src="{{ url_for('static', path='js/modal.js') }}"></script>
-    <title>Авторизованный администратор</title>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width,initial-scale=1">
+        <link rel="stylesheet" type="text/css" href="{{ url_for('static', path='css/base.css') }}">
+        <link rel="stylesheet" type="text/css" href="{{ url_for('static', path='css/plea.css') }}">
+        <link rel="stylesheet" type="text/css" href="{{ url_for('static', path='css/news.css') }}">
+        <link rel="stylesheet" type="text/css" href="{{ url_for('static', path='css/admin_modal.css') }}">
+        <script type="module" src="{{ url_for('static', path='js/modal.js') }}"></script>
+        <script type="module" src="{{ url_for('static', path='js/news.js') }}"></script>
+        <title>Авторизованный администратор</title>
     </head>
     <body>
         <div class="modalBackground">
@@ -17,17 +19,20 @@
                 </div>
                 <div class="modalWindow"></div>
             </div>
-            <div class="modalNotification">
-                <div class="modal"></div>
+            <div class="modalNews">
+                <div class="modalClose">
+                    <i class="bi bi-x-lg"></i>
+                </div>
+                <div class="modalWindow"></div>
             </div>
         </div>
         <div class="nav-bar">
             <ul>
-                <li>Новости</li>
+                <li id="news_btn">Новости</li>
                 <li id="plea_btn">Заявки</li>
             </ul>
         </div>
-        <div id="plea">
+        <div id="placeholder">
 
         </div>
     </body>

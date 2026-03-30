@@ -49,3 +49,6 @@ LOGSTASH_HOST: str = os.getenv("LOGSTASH_HOST")
 
 LOGSTASH_PORT: int = int(os.getenv("LOGSTASH_PORT"))
 "Пор на котором котором запущен logstash для отправки логов"
+
+NEWS_SERVICE_URL: str = os.getenv("NEWS_SERVICE_URL")
+"Адрес сервиса новостей"

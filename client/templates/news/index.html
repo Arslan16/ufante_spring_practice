@@ -1,0 +1,10 @@
+<div class="stage">
+    <div class="card news">
+        {% for news_item in news %}
+            <div class="single-news-item" data-news-id="{{ news_item.id }}">
+                <h4>{{ news_item.title }}</h4>
+                <p>{{ news_item.preview }}</p>
+            </div>
+        {% endfor %}
+    </div>
+</div>

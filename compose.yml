@@ -150,6 +150,44 @@ services:
     networks:
       - backend
 
+  news_database:
+    image: postgres:15.17
+    container_name: news_database
+    environment:
+      POSTGRES_DB: ${NEWS_DB_NAME}
+      POSTGRES_USER: ${NEWS_DB_USER}
+      POSTGRES_PASSWORD: ${NEWS_DB_PASSWORD}
+    ports:
+      - "${NEWS_DB_PORT}:5432"
+    volumes:
+      - news_postgres_data:/var/lib/postgresql/data
+    restart: unless-stopped
+    networks:
+      - backend
+
+  news_app:
+    build:
+      context: .
+      dockerfile: news/Dockerfile
+    container_name: news_app
+    depends_on:
+      - news_database
+      - authorize_app
+      - logstash
+    environment:
+      DATABASE_URL: postgresql+asyncpg://${NEWS_DB_USER}:${NEWS_DB_PASSWORD}@news_database:5432/${NEWS_DB_NAME}
+      HOST: ${NEWS_APP_HOST}
+      PORT: ${NEWS_APP_PORT}
+      AUTHORIZE_SERVICE_URL: http://authorize_app:${AUTHORIZE_APP_PORT}
+      NOTIFICATION_SERVICE_URL: http://notification_app:${NOTIFICATIONS_APP_PORT}
+      LOGSTASH_HOST: logstash_ufanet
+      LOGSTASH_PORT: ${LOGSTASH_PORT}
+    ports:
+      - "${NEWS_APP_PORT}:${NEWS_APP_PORT}"
+    restart: unless-stopped
+    networks:
+      - backend
+
   client_app:
     build:
       context: .
@@ -163,6 +201,7 @@ services:
       PORT: ${CLIENT_PORT}
       AUTHORIZE_SERVICE_URL: http://authorize_app:${AUTHORIZE_APP_PORT}
       PLEA_SERVICE_URL: http://plea_app:${PLEA_APP_PORT}
+      NEWS_SERVICE_URL: http://news_app:${NEWS_APP_PORT}
       NOTIFICATION_SERVICE_URL: http://notification_app:${NOTIFICATIONS_APP_PORT}
       LOGSTASH_HOST: logstash_ufanet
       LOGSTASH_PORT: ${LOGSTASH_PORT}
@@ -185,6 +224,7 @@ services:
       PORT: ${ADMIN_PORT}
       AUTHORIZE_SERVICE_URL: http://authorize_app:${AUTHORIZE_APP_PORT}
       PLEA_SERVICE_URL: http://plea_app:${PLEA_APP_PORT}
+      NEWS_SERVICE_URL: http://news_app:${NEWS_APP_PORT}
       NOTIFICATION_SERVICE_URL: http://notification_app:${NOTIFICATIONS_APP_PORT}
       LOGSTASH_HOST: logstash_ufanet
       LOGSTASH_PORT: ${LOGSTASH_PORT}
@@ -195,10 +235,11 @@ services:
       - backend
 
 volumes:
+  es_data:
   authorize_postgres_data:
   plea_postgres_data:
   notifications_postgres_data:
-  es_data:
+  news_postgres_data:
 
 networks:
   backend:

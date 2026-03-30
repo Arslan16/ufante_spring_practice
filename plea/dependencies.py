@@ -9,6 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from config import FASTAPI_ASYNC_SESSIONMAKER, AUTHORIZE_SERVICE_URL, SUCCESSFUL_CODE
 from database_utils import PleaManager, UsersManager
 from schemas import UserContext
+from logger import logger
 
 
 async def async_session_generator() -> AsyncGenerator[Any, Any]:
@@ -33,7 +34,7 @@ async def get_plea_manager(
 
 async def get_users_manager(
     session: AsyncSession = Depends(async_session_generator)
-) -> AsyncGenerator[PleaManager]:
+) -> AsyncGenerator[UsersManager]:
     """Создает менеджера заявок на каждый запрос"""
     try:
         yield UsersManager(session)
@@ -80,10 +81,18 @@ async def authenticate_user(request: Request) -> UserContext:
 
 
 async def auto_upsert_user(
+    request: Request,
     user: UserContext = Depends(authenticate_user),
     users_manager: UsersManager = Depends(get_users_manager)
 ):
     try:
         await users_manager.upsert_user(user.id, user.role)
     except Exception as exc:
-        print(exc)
+        logger.exception(
+            exc,
+            {
+                "request": logger.get_request_info(request),
+                "user_id": user.id,
+                "role": user.role
+            }
+        )

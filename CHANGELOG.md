@@ -226,3 +226,16 @@
 6. В `plea.database_utils.plea` и `plea.database_utils.users` использовал `logger.exception` вместо `print` в блоке `except`
 7. В `plea.database_utils.plea` в `get_plea_types` и `get_avalaible_statuses` заменил `return scalars()` на `return list(scalars().all())`
 8. В `plea.api` логировал события в каждом `endpoint`
+
+## 30.03.2026 15:50
+
+1. В `plea.dependencies` в `auto_upsert_user` `print` заменил на `logger.exception`
+2. Разработал сервис `news` (`endpoints` - `/list`, `/create`, `/get_news`)
+3. В `administrator.auth_admin_handlers` создал `endpoint` - `/news` `/create_news (POST/GET)` `/read_news`
+4. В `administrator.config` добавил переменную `NEWS_SERVICE_URL`
+5. В `administrator.static` и `administrator.templates` сделал `UI` для создания новостей и показа списка новостей
+6. В `client.static` и `client.templates` сделал `UI` для создания новостей и показа списка новостей
+7. В `client.config` добавил переменную `NEWS_SERVICE_URL`
+8. В `client.handlers.auth_client_handlers` создал `endpoint` `/news` и `/read_news`
+
+Необходимо реализовать обновление и удаление новости

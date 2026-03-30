@@ -1,0 +1,34 @@
+.news {
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+    min-height: 100vh;
+}
+
+
+.single-news-item {
+    background-color: #e2e8f0;
+    border-radius: 40px;
+    padding-top: 10px;
+    margin-bottom: 3vh;
+}
+
+.single-news-item p {
+    padding-left: 7vh;
+}
+
+.single-news-item h4 {
+    padding-left: 7vh;
+}
+
+#create_news_btn_div, #news_manage_div {
+    display: flex;
+    justify-content: flex-end;
+    padding-bottom: inherit;
+    gap: 1vh;
+}
+
+hr {
+    color: black;
+    width: 100%;
+}

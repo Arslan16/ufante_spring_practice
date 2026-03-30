@@ -8,7 +8,8 @@ from config import (
     RATE_LIMIT,
     PLEA_SERVICE_URL,
     NOTIFICATION_SERVICE_URL,
-    SUCCESSFUL_CODE
+    SUCCESSFUL_CODE,
+    NEWS_SERVICE_URL
 )
 from dependencies import authenticate_user
 from logger import logger
@@ -59,7 +60,7 @@ async def plea_get_handler(
                 "Получен список заявок",
                 {
                     "request": logger.get_request_info(request),
-                    "last_3_items": pleas[:-3]
+                    "count": len(pleas)
                 }
             )
         except Exception as exc:
@@ -214,3 +215,86 @@ async def subscribe_post_handler(
         except Exception as exc:
             logger.exception(exc, logger.get_request_info(request))
     return JSONResponse({"ok": False}, 500)
+
+
+@administrator_rt.get("/news")
+@limiter.limit(RATE_LIMIT)
+async def news_get_handler(
+    request: Request
+):
+    """
+    Проверяет авторизацию администратора через зависимость authenticate_user
+    Отправляет запрос сервису новостей на получение всего списка новостей
+
+    Args:
+        request (Request): Текущий HTTP-запрос (FastAPI).
+
+    Returns:
+        - TemplateResponse: часть страницы со списком новостей пользователя
+    """
+    async with httpx.AsyncClient() as client:
+        try:
+            resp = await client.get(f"{NEWS_SERVICE_URL}/api/list", cookies=request.cookies)
+            news = resp.json()
+            logger.info(
+                "Получен список новостей",
+                {
+                    "request": logger.get_request_info(request),
+                    "count": len(news)
+                }
+            )
+        except Exception as exc:
+            logger.error(exc, logger.get_request_info(request))
+            news = []
+    return TEMPLATES.TemplateResponse(
+        request,
+        "news/index.html",
+        context={
+            "news": news
+        }
+    )
+
+
+@administrator_rt.get("/create_news")
+async def create_news_get_handler(
+    request: Request
+):
+    logger.info("Отправлена страница создания новости", logger.get_request_info(request))
+    return TEMPLATES.TemplateResponse(
+        request,
+        "news/single_news_editor.html"
+    )
+
+
+@administrator_rt.post("/create_news")
+async def create_news_post_handler(
+    request: Request
+):
+    async with httpx.AsyncClient() as client:
+        try:
+            data = await request.json()
+            resp = await client.post(f"{NEWS_SERVICE_URL}/api/create", json=data, cookies=request.cookies)
+            return JSONResponse(resp.json(), status_code=resp.status_code)
+        except Exception as exc:
+            logger.error(exc, logger.get_request_info(request))
+    return JSONResponse({"ok": False}, status_code=500)
+
+
+@administrator_rt.post("/read_news")
+async def read_news_post_handler(
+    request: Request
+):
+    async with httpx.AsyncClient() as client:
+        try:
+            data = await request.json()
+            resp = await client.post(f"{NEWS_SERVICE_URL}/api/get_news", json=data, cookies=request.cookies)
+            resp_data = resp.json()
+            logger._logger.debug(f" {logger.service_name} read_news_post_handler {resp_data=}")
+            return TEMPLATES.TemplateResponse(
+                request,
+                "news/news_reader.html",
+                resp_data
+            )
+        except Exception as exc:
+            logger.error(exc, logger.get_request_info(request))
+    return JSONResponse({"ok": False}, status_code=500)
