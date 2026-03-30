@@ -8,6 +8,6 @@ COPY pyproject.toml uv.lock ./
 
 RUN uv sync --frozen
 
-COPY . .
+COPY notifications/ ./
 
-CMD ["uv", "run", "python", "-m", "notifications.main"]
+CMD ["uv", "run", "main.py"]

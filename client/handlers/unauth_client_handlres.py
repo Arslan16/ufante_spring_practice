@@ -4,9 +4,10 @@ from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse
 from fastapi.exceptions import HTTPException
 
-from core.config import AUTHORIZE_SERVICE_URL, SUCCESSFUL_CODE
-from core.utils import transfer_cookie
-from ..config import TEMPLATES
+from utils import transfer_cookie
+from config import TEMPLATES, AUTHORIZE_SERVICE_URL, SUCCESSFUL_CODE
+from logger import logger
+from schemas import Registration
 
 
 unauth_client_rt: APIRouter = APIRouter()
@@ -24,6 +25,7 @@ async def error_page_get_handler(request: Request):
     Returns:
         TemplateResponse: HTML-страница с пнадписью непредвиденная ошибка
     """
+    logger.info("Отправлена страница ошибки", {logger.get_request_info(request)})
     return TEMPLATES.TemplateResponse(request, "error.html")
 
 
@@ -40,11 +42,15 @@ async def register_get_handler(
     Returns:
         TemplateResponse: HTML-страница с полями ввода логина и пароля, для регистрации
     """
+    logger.info("Отправлена страница регистрации", {logger.get_request_info(request)})
     return TEMPLATES.TemplateResponse(request, "registration.html")
 
 
 @unauth_client_rt.post("/registration")
-async def register_post_handler(request: Request):
+async def register_post_handler(
+    request: Request,
+    data: Registration
+):
     """
     Обрабатывает POST-запрос на страницу регистрации и перенаправляет запрос к сервису авторизации
     Если сервис авторизации прислал id, то регистрация считается успешной и клиент перенаправляется на главную страницу
@@ -56,24 +62,35 @@ async def register_post_handler(request: Request):
         - TemplateResponse: главная HTML-страница клиента
         - JSONResponse `{"error": str}` с кодом 401
     """
-    auth_service_url = f"{AUTHORIZE_SERVICE_URL}/api/register"
-    cookies = request.cookies
-    data = await request.json()
     async with httpx.AsyncClient() as client:
         try:
             auth_response: httpx.Response = await client.post(
-                auth_service_url,
+                f"{AUTHORIZE_SERVICE_URL}/api/register",
                 headers={"Content-Type": "application/json"},
-                cookies=cookies,
-                data=json.dumps(data)
+                cookies=request.cookies,
+                json=data.model_dump_json()
             )
         except httpx.RequestError as exc:
             raise HTTPException(status_code=503, detail="Authorization service unavailable") from exc
 
     if auth_response.status_code == SUCCESSFUL_CODE:
+        logger.info(
+            "Регистрация прошла успешно!",
+            {
+                "request": logger.get_request_info(request),
+                "login": data.login
+            }
+        )
         return transfer_cookie(auth_response, TEMPLATES.TemplateResponse(request, "index.html"))
     else:
-        return JSONResponse(content={"error": "Неверный логин или пароль"}, status_code=401)
+        logger.error(
+            "Регистрация не удалась",
+            {
+                "request": logger.get_request_info(request),
+                "response_code": auth_response.status_code
+            }
+        )
+        return JSONResponse(content={"error": "Регистрация не удалась"}, status_code=401)
 
 
 @unauth_client_rt.get("/login")
@@ -89,6 +106,7 @@ async def login_get_handler(
     Returns:
         TemplateResponse: HTML-страница с полями ввода логина и пароля, для авторизации
     """
+    logger.info("Отправлена страница входа", logger.get_request_info(request))
     return TEMPLATES.TemplateResponse(request, "login.html")
 
 
@@ -120,6 +138,8 @@ async def login_post_handler(request: Request):
             raise HTTPException(status_code=503, detail="Authorization service unavailable") from exc
 
     if auth_response.status_code == SUCCESSFUL_CODE:
+        logger.info("Авторизация успешна!", logger.get_request_info(request))
         return transfer_cookie(auth_response, TEMPLATES.TemplateResponse(request, "index.html"))
     else:
+        logger.error("Авторизация провалена!", logger.get_request_info(request))
         return JSONResponse(content={"error": "Неверный логин или пароль"}, status_code=401)

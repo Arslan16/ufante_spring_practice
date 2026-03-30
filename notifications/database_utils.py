@@ -4,7 +4,8 @@ from sqlalchemy import select, exists, insert, delete
 from sqlalchemy.sql import Select, Insert, Delete
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from .models import UserSubscriptions
+from models import UserSubscriptions
+from logger import logger
 
 
 class SubscriptionManager:
@@ -25,7 +26,7 @@ class SubscriptionManager:
             )
             return await self.session.scalar(stmt)
         except Exception as exc:
-            print(exc)
+            logger.exception(exc)
             return True
 
     async def create_subscription(
@@ -48,7 +49,7 @@ class SubscriptionManager:
             )
             await self.session.scalar(stmt)
         except Exception as exc:
-            print(exc)
+            logger.exception(exc, {"user_id": user_id})
 
     async def get_subscription_info_by_user_id(
         self,
@@ -62,7 +63,8 @@ class SubscriptionManager:
             )
             return await self.session.scalars(stmt)
         except Exception as exc:
-            print(exc)
+            logger.exception(exc, {"user_id": user_id})
+            return []
 
     async def delete_subscription(
         self,
@@ -76,4 +78,4 @@ class SubscriptionManager:
             )
             await self.session.execute(stmt)
         except Exception as exc:
-            print(exc)
+            logger.exception(exc, {"subscription_id": subscription_id})

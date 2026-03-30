@@ -3,13 +3,12 @@ from datetime import timedelta
 from fastapi import APIRouter, Request, Depends
 from fastapi.responses import JSONResponse
 
-from core.schemas import UserContext
-
-from .database_utils import UsersManager
-from .dependencies import get_users_manager, get_current_user
-from .utils import create_access_token
-from .schemas import LoginDataModel
-from .models import UsersTable
+from database_utils import UsersManager
+from dependencies import get_users_manager, get_current_user
+from utils import create_access_token
+from schemas import LoginDataModel, UserContext
+from models import UsersTable
+from logger import logger
 
 
 api_rt = APIRouter(prefix="/api")
@@ -18,6 +17,7 @@ api_rt = APIRouter(prefix="/api")
 
 @api_rt.post("/login")
 async def login_post_hander(
+    request: Request,
     data: LoginDataModel,
     users_manager: UsersManager = Depends(get_users_manager)
 ):
@@ -42,13 +42,16 @@ async def login_post_hander(
                 max_age=30 * 60, # срок действия 30 минут
                 samesite="lax"
             )
+            logger.info("Авторизация успешна!", data={"request": logger.get_request_info(request), "login": data.login})
             return response
 
+    logger.error("Авторизация провалена!", data={"request": logger.get_request_info(request), "login": data.login})
     return JSONResponse({"error": "Неверный логин или пароль"}, 401)
 
 
 @api_rt.post("/register")
 async def register_post_handler(
+    request: Request,
     data: LoginDataModel,
     users_manager: UsersManager = Depends(get_users_manager)
 ):
@@ -65,6 +68,12 @@ async def register_post_handler(
             - `{"error": str}` Код 500 если по каким то причинам пользователь не создан
     """
     if await users_manager.is_user_exists(data.login):
+        logger.error(
+            "Попытка зарегестрировать существующего пользователя!",
+            data={
+            "request": logger.get_request_info(request),
+            "login": data.login
+        })
         return JSONResponse({"error": "Пользователь уже существует!"}, 400)
     user_id = await users_manager.create_user(data.login, data.password)
     if isinstance(user_id, int):
@@ -77,14 +86,20 @@ async def register_post_handler(
             max_age=30 * 60,
             samesite="lax"
         )
+        logger.info(
+            "Создан новый пользователь!",
+            data={
+                "login": data.login,
+                "role": UserContext.UserStatuses.client.value,
+                "user_id": user_id
+            }
+        )
         return response
     return JSONResponse({"error": "Не удалось создать пользователя!"}, 500)
 
 
 @api_rt.post("/check")
-#@limiter.limit(RATE_LIMIT)
 async def check_jwt_post_handler(
-    request: Request, # Необходим для мидлваря
     user: UserContext = Depends(get_current_user)
 ):
     """

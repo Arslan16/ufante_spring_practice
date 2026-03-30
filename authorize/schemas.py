@@ -1,7 +1,16 @@
+from enum import Enum
 from typing import Annotated
 
 from pydantic import BaseModel
 from pydantic.types import StringConstraints
+
+
+class UserContext(BaseModel):
+    class UserStatuses(Enum):
+        client = "client"
+        admin = "admin"
+    id: int
+    role: str
 
 
 class LoginDataModel(BaseModel):

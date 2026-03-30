@@ -11,29 +11,31 @@ function urlBase64ToUint8Array(base64String) {
 }
 
 export async function requestPermission() {
-    const resp = await fetch("/vapid_key");
-    const data = await resp.json();
-    const VAPID_PUBLIC_KEY = data.key;
-    const reg = await navigator.serviceWorker.register(window.SW_URL);
+    try {
+        const resp = await fetch("/vapid_key");
+        const data = await resp.json();
+        const VAPID_PUBLIC_KEY = data.key;
+        const reg = await navigator.serviceWorker.register(window.SW_URL);
 
-    // Проверяем текущее состояние
-    let permission = Notification.permission;
+        // Проверяем текущее состояние
+        let permission = Notification.permission;
 
-    if (permission === 'default') {
-        permission = await Notification.requestPermission();
-    }
+        if (permission === 'default') {
+            permission = await Notification.requestPermission();
+        }
 
-    if (permission !== 'granted') return;
-    // 3. подписка
-    const sub = await reg.pushManager.subscribe({
-        userVisibleOnly: true,
-        applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY)
-    });
+        if (permission !== 'granted') return;
+        // 3. подписка
+        const sub = await reg.pushManager.subscribe({
+            userVisibleOnly: true,
+            applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY)
+        });
 
-    // 4. отправляем на backend
-    await fetch('/subscribe', {
-        method: 'POST',
-        body: JSON.stringify(sub),
-        headers: { 'Content-Type': 'application/json' }
-    });
+        // 4. отправляем на backend
+        await fetch('/subscribe', {
+            method: 'POST',
+            body: JSON.stringify(sub),
+            headers: { 'Content-Type': 'application/json' }
+        });
+    } catch {};
 }

@@ -44,7 +44,7 @@ async function onPleaTypeClick(pleaType) {
 
 // Нажатие на кнопку "Новая заявка" на форме списка заявок
 async function onNewPleaClick() {
-    const response = await fetch("/newplea", {
+    const response = await fetch("/types", {
         method: "GET"
     });
 

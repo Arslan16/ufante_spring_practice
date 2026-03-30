@@ -8,6 +8,6 @@ COPY pyproject.toml uv.lock ./
 
 RUN uv sync --frozen
 
-COPY . .
+COPY administrator/ ./
 
-CMD ["uv", "run", "python", "-m", "administrator.main"]
+CMD ["uv", "run", "main.py"]

@@ -1,4 +1,13 @@
+from enum import Enum
 from pydantic import BaseModel
+
+
+class UserContext(BaseModel):
+    class UserStatuses(Enum):
+        client = "client"
+        admin = "admin"
+    id: int
+    role: str
 
 
 class SubscriptionKeys(BaseModel):
@@ -16,3 +25,8 @@ class Notification(BaseModel):
     title: str
     body: str
     url: str
+
+
+class NotificationResult(BaseModel):
+    success: bool
+    status_code: int | None = None

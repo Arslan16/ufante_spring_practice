@@ -179,3 +179,50 @@
 10. В `plea.api` добавил отправку уведомления клиенту при обновлении заявки
 11. В `plea.api` добавил `/endpoint` `/statuses` для возможности получения возможных статусов заявок для админа
 12. В `plea.notify` изменил интерфейс функции `notify` под запрашиваемую сервером браузера структуры данных для отправки уведомлений и совместимости с `/notify` у сервиса уведомлений
+
+
+## 27.03.2026 20:53
+
+1. Удалил `core`, все необходимые для работы функции и переменные продублировал в каждый сервис
+2. В `requestPermission` в `client.static.js.notifications.js` и `administrator.static.js.notifications.js` добавил `try` `catch`
+
+
+## 28.03.2026 23:33
+
+Заработал `ELK Stack` - логируются сервисы `administrator` и `authorize`
+
+1. Добавил в `compose.yml` сервисы ELK и переменные окружения `LOGSTASH_HOST` и `LOGSTASH_PORT` для каждого приложения
+2. Для сервисов `administrator` и `authorize` (Для каждого в папках конкретного сервиса):
+    - Написал логер в `logger.py`
+    - В `config` добавил переменные `LOGSTASH_HOST` и `LOGSTASH_PORT`
+    - В `handlers` / `api` логировал события в каждом `endpoint`
+3. В `notifications.api` в `notify_post_handler` 2 вложенных `if` объединил через `and`
+4. Пересобрал `conf.logstash.logstash.conf`
+
+
+## 29.03.2026 19:45
+
+1. В `client.handlers.auth_client_handlers` `endpoint` `/newplea` переименовал в `types`
+2. Для сервисов `client` и `notifications` (Для каждого в папках конкретного сервиса):
+    - Написал логер в `logger.py`
+    - В `config` добавил переменные `LOGSTASH_HOST` и `LOGSTASH_PORT`
+    - В `handlers` / `api` логировал события в каждом `endpoint`
+3. В `notifications.database_utils` в `except` заменил `print` на `logger.exception`
+
+
+## 29.03.2026  23:02
+
+1. В `plea` создал `logger`
+2. В `plea.config` добавил переменные `LOGSTASH_HOST` и `LOGSTASH_PORT`
+
+
+## 30.03.2026 10:47
+
+1. В `administrator.main` в `exception_handler` добавил `return JSONResponse`
+2. В `authorize.main` добавил `@app.exception_handler(Exception)` (Крайний обработчик всех исключений)
+3. В `client.main` добавил `@app.exception_handler(Exception)` (Крайний обработчик всех исключений)
+4. В `notifications.main` добавил `@app.exception_handler(Exception)` (Крайний обработчик всех исключений)
+5. В `plea.main` добавил `@app.exception_handler(Exception)` (Крайний обработчик всех исключений)
+6. В `plea.database_utils.plea` и `plea.database_utils.users` использовал `logger.exception` вместо `print` в блоке `except`
+7. В `plea.database_utils.plea` в `get_plea_types` и `get_avalaible_statuses` заменил `return scalars()` на `return list(scalars().all())`
+8. В `plea.api` логировал события в каждом `endpoint`

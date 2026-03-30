@@ -4,8 +4,9 @@ from sqlalchemy import insert, select, exists
 from sqlalchemy.sql import Insert, Select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from core.schemas import UserContext
-from ..models import UsersTable
+from schemas import UserContext
+from models import UsersTable
+from logger import logger
 
 
 class UsersManager:
@@ -36,7 +37,7 @@ class UsersManager:
             )
             return await self.session.scalar(stmt)
         except Exception as exc:
-            print(exc)
+            logger.exception(exc, {"user_id": user_id})
             return True # Чтоб не было регистраций, пока есть ошибки
 
     async def create_user(
@@ -68,7 +69,7 @@ class UsersManager:
             user_id = await self.session.scalar(stmt)
             return user_id
         except Exception as exc:
-            print(exc)
+            logger.exception(exc, {"login": login, "role": role})
 
     async def upsert_user(
         self,
@@ -89,7 +90,7 @@ class UsersManager:
             )
             await self.session.merge(incoming_user)
         except Exception as exc:
-            print(exc)
+            logger.exception(exc, {"user_id": user_id, "role": role})
 
     async def get_user_ids_by_status(
         self,
@@ -104,5 +105,5 @@ class UsersManager:
             result = await self.session.scalars(stmt)
             return list(result)
         except Exception as exc:
-            print(exc)
+            logger.exception(exc, {"role": role})
             return []

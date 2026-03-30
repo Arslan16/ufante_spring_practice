@@ -8,6 +8,6 @@ COPY pyproject.toml uv.lock ./
 
 RUN uv sync --frozen
 
-COPY . .
+COPY plea/ ./
 
-CMD ["uv", "run", "python", "-m", "plea.main"]
+CMD ["uv", "run", "main.py"]

@@ -1,7 +1,8 @@
 import asyncio
 import httpx
 
-from core.config import NOTIFICATION_SERVICE_URL
+from config import NOTIFICATION_SERVICE_URL
+from logger import logger
 
 
 async def _send_notification(
@@ -10,9 +11,19 @@ async def _send_notification(
     body: str,
     url: str,
     cookies: dict[str, str]
-):
+) -> httpx.Response:
+    """
+    Выполняет запрос на отправку уведомления к сервису уведомлений
+
+    Args:
+        recipients (list[int]): список идентификаторов пользователей, которым нужно отправить уведомление
+        title (str): Заголовок уведомления
+        body (str): Текст уведомления
+        url (str): какая ссылка (Относительная или абсолютная) будет открыта по нажатию на уведомление
+        cookies (dict[str, str]): Авторизационные cookie
+    """
     async with httpx.AsyncClient() as client:
-        await client.post(
+        response = await client.post(
             f"{NOTIFICATION_SERVICE_URL}/api/notify",
             headers={
                 "Content-Type": "application/json"
@@ -25,6 +36,7 @@ async def _send_notification(
             },
             cookies=cookies
         )
+        return response
 
 
 async def send_notification(
@@ -33,10 +45,20 @@ async def send_notification(
     body: str,
     url: str,
     cookies: dict[str, str]
-):
+) -> None:
+    """
+    Оборачивает отправку уведомления(_send_notification) в асинхронную задачу, которая не требует ожидания выполнения
+
+    Args:
+        recipients (list[int]): список идентификаторов пользователей, которым нужно отправить уведомление
+        title (str): Заголовок уведомления
+        body (str): Текст уведомления
+        url (str): какая ссылка (Относительная или абсолютная) будет открыта по нажатию на уведомление
+        cookies (dict[str, str]): Авторизационные cookie
+    """
     try:
         asyncio.create_task(
             _send_notification(recipients, title, body, url, cookies)
         )
     except Exception as exc:
-        print(exc)
+        logger.exception(exc)

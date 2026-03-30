@@ -1,6 +1,45 @@
 version: '3.8'
 
 services:
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.13.4
+    container_name: elasticsearch_ufanet
+    environment:
+      - discovery.type=single-node
+      - ES_JAVA_OPTS=-Xms512m -Xmx512m
+      - xpack.security.enabled=false
+    ports:
+      - "${ELASTIC_SEARCH_PORT}:9200"
+    volumes:
+      - es_data:/usr/share/elasticsearch/data
+    restart: unless-stopped
+    networks:
+      - backend
+
+  kibana:
+    image: docker.elastic.co/kibana/kibana:8.13.4
+    container_name: kibana_ufanet
+    environment:
+      - ELASTICSEARCH_HOSTS=http://elasticsearch:${ELASTIC_SEARCH_PORT}
+    ports:
+      - "${KIBANA_PORT}:5601"
+    depends_on:
+      - elasticsearch
+    networks:
+      - backend
+
+  logstash:
+    image: docker.elastic.co/logstash/logstash:8.13.4
+    container_name: logstash_ufanet
+    volumes:
+      - ./conf/logstash:/usr/share/logstash/pipeline
+    ports:
+      - "${LOGSTASH_PORT}:5000"
+    depends_on:
+      - elasticsearch
+    networks:
+      - backend
+
   authorize_database:
     image: postgres:15.17
     container_name: authorize_database
@@ -13,6 +52,8 @@ services:
     volumes:
       - authorize_postgres_data:/var/lib/postgresql/data
     restart: unless-stopped
+    networks:
+      - backend
 
   authorize_app:
     build:
@@ -21,75 +62,18 @@ services:
     container_name: authorize_app
     depends_on:
       - authorize_database
+      - logstash
     environment:
       DATABASE_URL: postgresql+asyncpg://${AUTHORIZE_DB_USER}:${AUTHORIZE_DB_PASSWORD}@authorize_database:5432/${AUTHORIZE_DB_NAME}
       HOST: ${AUTHORIZE_APP_HOST}
       PORT: ${AUTHORIZE_APP_PORT}
+      LOGSTASH_HOST: logstash_ufanet
+      LOGSTASH_PORT: ${LOGSTASH_PORT}
     ports:
       - "${AUTHORIZE_APP_PORT}:${AUTHORIZE_APP_PORT}"
     restart: unless-stopped
-
-  plea_database:
-    image: postgres:15.17
-    container_name: plea_database
-    environment:
-      POSTGRES_DB: ${PLEA_DB_NAME}
-      POSTGRES_USER: ${PLEA_DB_USER}
-      POSTGRES_PASSWORD: ${PLEA_DB_PASSWORD}
-    ports:
-      - "${PLEA_DB_PORT}:5432"
-    volumes:
-      - plea_postgres_data:/var/lib/postgresql/data
-    restart: unless-stopped
-
-  plea:
-    build:
-      context: .
-      dockerfile: plea/Dockerfile
-    container_name: plea_app
-    depends_on:
-      - plea_database
-      - authorize_app
-    environment:
-      DATABASE_URL: postgresql+asyncpg://${PLEA_DB_USER}:${PLEA_DB_PASSWORD}@plea_database:5432/${PLEA_DB_NAME}
-      HOST: ${PLEA_APP_HOST}
-      PORT: ${PLEA_APP_PORT}
-      AUTHORIZE_SERVICE_URL: http://authorize_app:${AUTHORIZE_APP_PORT}
-    ports:
-      - "${PLEA_APP_PORT}:${PLEA_APP_PORT}"
-    restart: unless-stopped
-
-  client:
-    build:
-      context: .
-      dockerfile: client/Dockerfile
-    container_name: client_app
-    depends_on:
-      - authorize_app
-    environment:
-      HOST: ${CLIENT_HOST}
-      PORT: ${CLIENT_PORT}
-      AUTHORIZE_SERVICE_URL: http://authorize_app:${AUTHORIZE_APP_PORT}
-      PLEA_SERVICE_URL: http://plea_app:${PLEA_APP_PORT}
-    ports:
-      - "${CLIENT_PORT}:${CLIENT_PORT}"
-    restart: unless-stopped
-
-  administrator:
-    build:
-      context: .
-      dockerfile: administrator/Dockerfile
-    container_name: administrator_app
-    depends_on:
-      - authorize_app
-    environment:
-      HOST: ${ADMIN_HOST}
-      PORT: ${ADMIN_PORT}
-      AUTHORIZE_SERVICE_URL: http://authorize_app:${AUTHORIZE_APP_PORT}
-      PLEA_SERVICE_URL: http://plea_app:${PLEA_APP_PORT}
-    ports:
-      - "${ADMIN_PORT}:${ADMIN_PORT}"
-    restart: unless-stopped
+    networks:
+      - backend
 
   notifications_database:
     image: postgres:15.17
@@ -103,8 +87,10 @@ services:
     volumes:
       - notifications_postgres_data:/var/lib/postgresql/data
     restart: unless-stopped
+    networks:
+      - backend
 
-  notifications:
+  notification_app:
     build:
       context: .
       dockerfile: notifications/Dockerfile
@@ -112,16 +98,108 @@ services:
     depends_on:
       - notifications_database
       - authorize_app
+      - logstash
     environment:
       DATABASE_URL: postgresql+asyncpg://${NOTIFICATIONS_DB_USER}:${NOTIFICATIONS_DB_PASSWORD}@notifications_database:5432/${NOTIFICATIONS_DB_NAME}
       HOST: ${NOTIFICATIONS_APP_HOST}
       PORT: ${NOTIFICATIONS_APP_PORT}
       AUTHORIZE_SERVICE_URL: http://authorize_app:${AUTHORIZE_APP_PORT}
+      LOGSTASH_HOST: logstash_ufanet
+      LOGSTASH_PORT: ${LOGSTASH_PORT}
     ports:
       - "${NOTIFICATIONS_APP_PORT}:${NOTIFICATIONS_APP_PORT}"
     restart: unless-stopped
+    networks:
+      - backend
+
+  plea_database:
+    image: postgres:15.17
+    container_name: plea_database
+    environment:
+      POSTGRES_DB: ${PLEA_DB_NAME}
+      POSTGRES_USER: ${PLEA_DB_USER}
+      POSTGRES_PASSWORD: ${PLEA_DB_PASSWORD}
+    ports:
+      - "${PLEA_DB_PORT}:5432"
+    volumes:
+      - plea_postgres_data:/var/lib/postgresql/data
+    restart: unless-stopped
+    networks:
+      - backend
+
+  plea_app:
+    build:
+      context: .
+      dockerfile: plea/Dockerfile
+    container_name: plea_app
+    depends_on:
+      - plea_database
+      - authorize_app
+      - logstash
+    environment:
+      DATABASE_URL: postgresql+asyncpg://${PLEA_DB_USER}:${PLEA_DB_PASSWORD}@plea_database:5432/${PLEA_DB_NAME}
+      HOST: ${PLEA_APP_HOST}
+      PORT: ${PLEA_APP_PORT}
+      AUTHORIZE_SERVICE_URL: http://authorize_app:${AUTHORIZE_APP_PORT}
+      NOTIFICATION_SERVICE_URL: http://notification_app:${NOTIFICATIONS_APP_PORT}
+      LOGSTASH_HOST: logstash_ufanet
+      LOGSTASH_PORT: ${LOGSTASH_PORT}
+    ports:
+      - "${PLEA_APP_PORT}:${PLEA_APP_PORT}"
+    restart: unless-stopped
+    networks:
+      - backend
+
+  client_app:
+    build:
+      context: .
+      dockerfile: client/Dockerfile
+    container_name: client_app
+    depends_on:
+      - authorize_app
+      - logstash
+    environment:
+      HOST: ${CLIENT_HOST}
+      PORT: ${CLIENT_PORT}
+      AUTHORIZE_SERVICE_URL: http://authorize_app:${AUTHORIZE_APP_PORT}
+      PLEA_SERVICE_URL: http://plea_app:${PLEA_APP_PORT}
+      NOTIFICATION_SERVICE_URL: http://notification_app:${NOTIFICATIONS_APP_PORT}
+      LOGSTASH_HOST: logstash_ufanet
+      LOGSTASH_PORT: ${LOGSTASH_PORT}
+    ports:
+      - "${CLIENT_PORT}:${CLIENT_PORT}"
+    restart: unless-stopped
+    networks:
+      - backend
+
+  administrator_app:
+    build:
+      context: .
+      dockerfile: administrator/Dockerfile
+    container_name: administrator_app
+    depends_on:
+      - authorize_app
+      - logstash
+    environment:
+      HOST: ${ADMIN_HOST}
+      PORT: ${ADMIN_PORT}
+      AUTHORIZE_SERVICE_URL: http://authorize_app:${AUTHORIZE_APP_PORT}
+      PLEA_SERVICE_URL: http://plea_app:${PLEA_APP_PORT}
+      NOTIFICATION_SERVICE_URL: http://notification_app:${NOTIFICATIONS_APP_PORT}
+      LOGSTASH_HOST: logstash_ufanet
+      LOGSTASH_PORT: ${LOGSTASH_PORT}
+    ports:
+      - "${ADMIN_PORT}:${ADMIN_PORT}"
+    restart: unless-stopped
+    networks:
+      - backend
 
 volumes:
   authorize_postgres_data:
   plea_postgres_data:
   notifications_postgres_data:
+  es_data:
+
+networks:
+  backend:
+    driver: bridge

@@ -21,3 +21,44 @@
 6. `notifications` - сервис уведомлений пользователя и других сервисов
 7. `core` - модуль для общей логики (планируется использовать для каждого сервиса как `git submodule`)
 Каждый сервис имеет свой `main.py` и Dockerfile и должен запускаться отдельно
+
+### Пример .env файла
+
+```conf
+# ELK Stack
+ELASTIC_SEARCH_PORT=9200
+LOGSTASH_PORT=5000
+KIBANA_PORT=5601
+
+# authorize service
+AUTHORIZE_DB_NAME=authorize_database
+AUTHORIZE_DB_USER=postgres
+AUTHORIZE_DB_PASSWORD=authorize_database
+AUTHORIZE_DB_PORT=5410
+AUTHORIZE_APP_HOST=0.0.0.0
+AUTHORIZE_APP_PORT=8100
+
+# plea service
+PLEA_DB_NAME=plea_database
+PLEA_DB_USER=postgres
+PLEA_DB_PASSWORD=plea_database
+PLEA_DB_PORT=5400
+PLEA_APP_HOST=0.0.0.0
+PLEA_APP_PORT=8000
+
+# client service
+CLIENT_HOST=0.0.0.0
+CLIENT_PORT=8200
+
+# administrator service
+ADMIN_HOST=0.0.0.0
+ADMIN_PORT=8300
+
+# notifications service
+NOTIFICATIONS_DB_NAME=notifications_database
+NOTIFICATIONS_DB_USER=postgres
+NOTIFICATIONS_DB_PASSWORD=notifications_database
+NOTIFICATIONS_DB_PORT=5420
+NOTIFICATIONS_APP_HOST=0.0.0.0
+NOTIFICATIONS_APP_PORT=8400
+```

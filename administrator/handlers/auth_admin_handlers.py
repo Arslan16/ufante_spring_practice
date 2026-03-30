@@ -2,15 +2,16 @@ import httpx
 from fastapi import APIRouter, Depends, Request
 from fastapi.responses import JSONResponse
 
-from core.config import (
+from config import (
+    TEMPLATES,
     limiter,
     RATE_LIMIT,
     PLEA_SERVICE_URL,
     NOTIFICATION_SERVICE_URL,
     SUCCESSFUL_CODE
 )
-from core.dependencies import authenticate_user
-from ..config import TEMPLATES
+from dependencies import authenticate_user
+from logger import logger
 
 
 administrator_rt: APIRouter = APIRouter(dependencies=[Depends(authenticate_user)])
@@ -31,6 +32,7 @@ async def index_get_handler(
     Returns:
         - TemplateResponse: главная HTML-страница клиента
     """
+    logger.info("Отправлена главная страница", logger.get_request_info(request))
     return TEMPLATES.TemplateResponse(request, "index.html")
 
 
@@ -53,8 +55,15 @@ async def plea_get_handler(
         try:
             resp = await client.get(f"{PLEA_SERVICE_URL}/api/list", cookies=request.cookies)
             pleas = resp.json()
-        except httpx.RequestError as exc:
-            print(exc)
+            logger.info(
+                "Получен список заявок",
+                {
+                    "request": logger.get_request_info(request),
+                    "last_3_items": pleas[:-3]
+                }
+            )
+        except Exception as exc:
+            logger.error(exc, logger.get_request_info(request))
             pleas = []
     return TEMPLATES.TemplateResponse(
         request,
@@ -71,7 +80,7 @@ async def plea_post_handler(
 ):
     """
     Проверяет авторизацию администратора через зависимость authenticate_user
-    Отправляет запрос сервису заявок на получение всего списка заявок
+    Отправляет запрос сервису заявок на получение полной информации о конкретной заявке
 
     Args:
         request (Request): Текущий HTTP-запрос (FastAPI).
@@ -92,22 +101,29 @@ async def plea_post_handler(
             if "ok" in plea\
                 and plea["ok"] is True\
                     and "plea" in plea:
+
                 plea = plea["plea"]
                 resp = await client.get(
                     f"{PLEA_SERVICE_URL}/api/statuses",
                     cookies=request.cookies
                 )
                 statuses: list[str] = []
+
                 if resp.status_code == SUCCESSFUL_CODE:
                     statuses = resp.json()['statuses']
+
             else:
                 raise ValueError("Response Result is not ok!")
         except (httpx.RequestError, KeyError, ValueError) as exc:
-            print(exc)
+            logger.error(exc, {"request": logger.get_request_info(request), "data": data})
             return TEMPLATES.TemplateResponse(
                 request,
                 "plea/modal_error.html"
             )
+    logger.info("Получена информация о заявке", {
+        "request": logger.get_request_info(request),
+        "data": plea, "statuses": statuses
+    })
     return TEMPLATES.TemplateResponse(
         request,
         "plea/modal_save.html",
@@ -145,9 +161,10 @@ async def save_plea_post_handler(
                 cookies=request.cookies
             )
             if resp.status_code == SUCCESSFUL_CODE:
+                logger.info("Заявка успешно сохранена", {"request": logger.get_request_info(request), "plea": data})
                 return JSONResponse({"ok": True, "plea": data})
         except Exception as exc:
-            print(exc)
+            logger.exception(exc, {"request": logger.get_request_info(request), "plea": data})
     return JSONResponse({"ok": False}, 500)
 
 
@@ -171,9 +188,15 @@ async def vapid_key_post_handler(
         try:
             resp = await client.get(f"{NOTIFICATION_SERVICE_URL}/api/vapid_key", cookies=request.cookies)
             if resp.status_code == SUCCESSFUL_CODE:
+                logger.info("Получен vapid ключ", logger.get_request_info(request))
                 return JSONResponse(resp.json())
+            else:
+                logger.error("Ошибка при получении vapid ключа", {
+                    "request": logger.get_request_info(request),
+                    "status_code": resp.status_code
+                })
         except Exception as exc:
-            print(exc)
+            logger.exception(exc, logger.get_request_info(request))
     return JSONResponse({"ok": False}, 500)
 
 
@@ -186,7 +209,8 @@ async def subscribe_post_handler(
             data = await request.json()
             resp = await client.post(f"{NOTIFICATION_SERVICE_URL}/api/subscribe", json=data, cookies=request.cookies)
             if resp.status_code == SUCCESSFUL_CODE:
+                logger.info("Администратор рзрешил уведомления", logger.get_request_info(request))
                 return JSONResponse(resp.json())
         except Exception as exc:
-            print(exc)
+            logger.exception(exc, logger.get_request_info(request))
     return JSONResponse({"ok": False}, 500)

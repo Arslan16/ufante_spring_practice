@@ -3,14 +3,14 @@ import sys
 import uvicorn
 
 from fastapi import FastAPI, Request
-from fastapi.responses import RedirectResponse
+from fastapi.responses import RedirectResponse, JSONResponse
 from slowapi import _rate_limit_exceeded_handler
 from slowapi.middleware import SlowAPIMiddleware
 from slowapi.errors import RateLimitExceeded
 
-from core.config import limiter
-from .handlers import client_rt, unauth_client_rt
-from .config import HOST, PORT, PROJECT_NAME, STATIC_FILES
+from handlers import client_rt, unauth_client_rt
+from config import HOST, PORT, PROJECT_NAME, STATIC_FILES, limiter
+from logger import logger
 
 
 app: FastAPI = FastAPI(
@@ -38,12 +38,15 @@ async def unauthorized_response_handler(request: Request, exc: Exception):
     return RedirectResponse("/login", 307)
 
 
+@app.exception_handler(Exception)
+async def exception_handler(request: Request, exc: Exception):
+    logger.exception(exc, logger.get_request_info(request))
+    return JSONResponse(
+        status_code=500,
+        content={"detail": "Internal Server Error"}
+    )
+
+
 if __name__ == '__main__':
     logging.basicConfig(level=logging.INFO, stream=sys.stdout)
-    # if HOST == "localhost":
     uvicorn.run(app, host=HOST, port=int(PORT))
-    # else:
-    #     uvicorn.run(app, host=HOST, port=int(PORT),
-    #         ssl_keyfile=f"/etc/letsencrypt/live/{HOST}/privkey.pem",
-    #         ssl_certfile=f"/etc/letsencrypt/live/{HOST}/fullchain.pem"
-    #     )
