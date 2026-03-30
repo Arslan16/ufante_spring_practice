@@ -137,7 +137,7 @@ async def notify_post_handler(
                     logger.info("Уведомление отправлено!", data=log_payload)
                 else:
                     logger.error("Ошибка при отправке уведомления!", data=log_payload)
-                    if result.status_code in (404, 410):
+                    if result.status_code in (401, 404, 410):
                         await subscription_manager.delete_subscription(subscription.id)
                         logger.info(
                             "Подписка удалена из базы",

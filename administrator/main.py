@@ -1,7 +1,8 @@
 import uvicorn
 
 from fastapi import FastAPI, Request
-from fastapi.responses import RedirectResponse
+from fastapi.responses import RedirectResponse, JSONResponse
+
 from slowapi import _rate_limit_exceeded_handler
 from slowapi.middleware import SlowAPIMiddleware
 from slowapi.errors import RateLimitExceeded
@@ -31,13 +32,19 @@ app.include_router(unauth_administrator_rt)
 async def bad_response_handler(request: Request, exc: Exception):
     return RedirectResponse("/login", 307)
 
+
 @app.exception_handler(401)
 async def unauthorized_response_handler(request: Request, exc: Exception):
     return RedirectResponse("/login", 307)
 
+
 @app.exception_handler(Exception)
 async def exception_handler(request: Request, exc: Exception):
     logger.exception(exc, logger.get_request_info(request))
+    return JSONResponse(
+        status_code=500,
+        content={"detail": "Internal Server Error"}
+    )
 
 
 if __name__ == '__main__':

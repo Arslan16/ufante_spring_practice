@@ -1,15 +1,17 @@
 import uvicorn
 
 from contextlib import asynccontextmanager
-from fastapi import FastAPI
-from sqlalchemy.ext.asyncio import close_all_sessions
+
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
+
 from slowapi import _rate_limit_exceeded_handler
 from slowapi.middleware import SlowAPIMiddleware
 from slowapi.errors import RateLimitExceeded
 
+from sqlalchemy.ext.asyncio import close_all_sessions
+
 from api import api_rt
-from models import Table
-from schemas import UserContext
 from config import (
     ASYNC_ENGINE,
     FASTAPI_ASYNC_SESSIONMAKER,
@@ -19,6 +21,9 @@ from config import (
     limiter
 )
 from database_utils import UsersManager
+from models import Table
+from schemas import UserContext
+from logger import logger
 
 
 @asynccontextmanager
@@ -49,6 +54,16 @@ app: FastAPI = FastAPI(
     openapi_url=None
 )
 "Главное приложений FastAPI"
+
+
+@app.exception_handler(Exception)
+async def exception_handler(request: Request, exc: Exception):
+    logger.exception(exc, logger.get_request_info(request))
+    return JSONResponse(
+        status_code=500,
+        content={"detail": "Internal Server Error"}
+    )
+
 
 app.state.limiter = limiter
 app.add_middleware(SlowAPIMiddleware)

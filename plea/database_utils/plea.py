@@ -10,6 +10,7 @@ from models import (
     PleaStatusesTable,
     DICT_TRANSLATIONS
 )
+from logger import logger
 
 
 class PleaManager:
@@ -54,7 +55,7 @@ class PleaManager:
             result = await self.session.execute(stmt)
             return result.mappings().all() or []
         except Exception as exc:
-            print(exc)
+            logger.exception(exc, {"user_id": user_id})
             return []
 
     async def get_plea_type_id_by_name(
@@ -78,7 +79,7 @@ class PleaManager:
             )
             return await self.session.scalar(stmt)
         except Exception as exc:
-            print(exc)
+            logger.exception(exc, {"plea_type": plea_type})
 
     async def create_plea(
         self,
@@ -112,16 +113,26 @@ class PleaManager:
             ).returning(PleaTable.id)
             return await self.session.scalar(stmt)
         except Exception as exc:
-            print(exc)
+            logger.exception(
+                exc,
+                {
+                    "user_id": user_id,
+                    "plea_type_id": plea_type_id,
+                    "plea_status_id": plea_status_id,
+                    "text": text,
+                    "adress": adress
+                }
+            )
 
     async def get_plea_types(self) -> list[str]:
         try:
             stmt: Select = select(
                 PleaTypeTable.name
             )
-            return await self.session.scalars(stmt)
+            result = await self.session.scalars(stmt)
+            return list(result.all())
         except Exception as exc:
-            print(exc)
+            logger.exception(exc)
             return []
 
     def get_plea_type_fields(self) -> list[str]:
@@ -137,7 +148,7 @@ class PleaManager:
                 DICT_TRANSLATIONS[PleaTable.text.name]
             ]
         except Exception as exc:
-            print(exc)
+            logger.exception(exc)
             return []
 
     async def get_status_id(self, status: str) -> int | None:
@@ -158,7 +169,7 @@ class PleaManager:
             )
             return await self.session.scalar(stmt)
         except Exception as exc:
-            print(exc)
+            logger.exception(exc, {"plea_status_id": status})
 
     async def get_plea_by_id(
         self,
@@ -194,7 +205,7 @@ class PleaManager:
             result = await self.session.execute(stmt)
             return result.mappings().first() or None
         except Exception as exc:
-            print(exc)
+            logger.exception(exc, {"plea_id": plea_id})
 
     async def update_plea(
         self,
@@ -218,7 +229,15 @@ class PleaManager:
             await self.session.execute(stmt)
             return True
         except Exception as exc:
-            print(exc)
+            logger.exception(
+                exc,
+                {
+                    "plea_type_id": plea_type_id,
+                    "plea_status_id": plea_status_id ,
+                    "text": text,
+                    "adress": adress
+                }
+            )
             return False
 
     async def get_avalaible_statuses(
@@ -229,9 +248,9 @@ class PleaManager:
                 PleaStatusesTable.name
             )
             result = await self.session.scalars(stmt)
-            return list(result)
+            return list(result.all())
         except Exception as exc:
-            print(exc)
+            logger.exception(exc)
             return []
 
     async def create_plea_status(
@@ -248,4 +267,4 @@ class PleaManager:
             )
             return await self.session.scalar(stmt)
         except Exception as exc:
-            print(exc)
+            logger.exception(exc, {"plea_status_id": name})

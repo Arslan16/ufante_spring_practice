@@ -3,12 +3,15 @@ import sys
 import uvicorn
 
 from contextlib import asynccontextmanager
-from fastapi import FastAPI
+
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
 from sqlalchemy.ext.asyncio import close_all_sessions
 
 from api import api_rt
 from config import ASYNC_ENGINE, HOST, PORT, PROJECT_NAME
 from models import Table
+from logger import logger
 
 
 @asynccontextmanager
@@ -38,12 +41,15 @@ app: FastAPI = FastAPI(
 app.include_router(api_rt)
 
 
+@app.exception_handler(Exception)
+async def exception_handler(request: Request, exc: Exception):
+    logger.exception(exc, logger.get_request_info(request))
+    return JSONResponse(
+        status_code=500,
+        content={"detail": "Internal Server Error"}
+    )
+
+
 if __name__ == '__main__':
     logging.basicConfig(level=logging.INFO, stream=sys.stdout)
-    # if HOST == "localhost":
     uvicorn.run(app, host=HOST, port=int(PORT))
-    # else:
-    #     uvicorn.run(app, host=HOST, port=int(PORT),
-    #         ssl_keyfile=f"/etc/letsencrypt/live/{HOST}/privkey.pem",
-    #         ssl_certfile=f"/etc/letsencrypt/live/{HOST}/fullchain.pem"
-    #     )

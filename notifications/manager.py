@@ -54,9 +54,9 @@ class NotificationManager:
                 public_key = serialization.load_pem_public_key(f.read())
             with open(private_key_file, "rb") as f:
                 private_key = serialization.load_pem_private_key(f.read(), password=None)
-            logger._logger.info("✅ Используем существующие ключи")
+            logger._logger.info("✅ Использованы существующие ключи")
         else:
-            logger._logger.info("🔑 Генерируем новые VAPID ключи...")
+            logger._logger.info("🔑 Сгенерированы новые VAPID ключи...")
             # Генерация P-256 ключей
             private_key = ec.generate_private_key(ec.SECP256R1())
             public_key = private_key.public_key()

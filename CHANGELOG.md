@@ -214,3 +214,15 @@
 
 1. В `plea` создал `logger`
 2. В `plea.config` добавил переменные `LOGSTASH_HOST` и `LOGSTASH_PORT`
+
+
+## 30.03.2026 10:47
+
+1. В `administrator.main` в `exception_handler` добавил `return JSONResponse`
+2. В `authorize.main` добавил `@app.exception_handler(Exception)` (Крайний обработчик всех исключений)
+3. В `client.main` добавил `@app.exception_handler(Exception)` (Крайний обработчик всех исключений)
+4. В `notifications.main` добавил `@app.exception_handler(Exception)` (Крайний обработчик всех исключений)
+5. В `plea.main` добавил `@app.exception_handler(Exception)` (Крайний обработчик всех исключений)
+6. В `plea.database_utils.plea` и `plea.database_utils.users` использовал `logger.exception` вместо `print` в блоке `except`
+7. В `plea.database_utils.plea` в `get_plea_types` и `get_avalaible_statuses` заменил `return scalars()` на `return list(scalars().all())`
+8. В `plea.api` логировал события в каждом `endpoint`
