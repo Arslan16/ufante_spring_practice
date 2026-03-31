@@ -238,4 +238,15 @@
 7. В `client.config` добавил переменную `NEWS_SERVICE_URL`
 8. В `client.handlers.auth_client_handlers` создал `endpoint` `/news` и `/read_news`
 
-Необходимо реализовать обновление и удаление новости
+
+## 31.03.2026 13:00
+
+1. В `news.api` реализовал `endpoint` `/delete` и `/update` для удаления и обновления новости
+2. В `news.database_utils.news` реализовал функции `delete_news_by_id` и `update_news_by_id` для удаления и обновления новости в бд
+3. В `news.schemas` для `CreateNews` добавил каждому свойству аргумент `min_length=1`
+4. В `news.schemas` для `UpdateNews` добавил каждому свойству аргумент `min_length=1` и убрал аргумент `alias`
+5. В `administrator.handlers.auth_admin_handlers` добавил `endpoint` `/delete_news` и `/update_news` для удаления и обновления новости
+6. В `administrator.handlers.auth_admin_handlers` переименовал `endpoint` `/create_news` на `GET` в `/news_editor`
+7. В `client.dependencies` и `administrator.dependencies` в `authenticate_user` добавил проверку на `role`
+8. В `administrator.templates` и `administrator.static` добавил логику для редактирования и удаления новости (+Рефакторинг)
+9. В `client.static.js.news` провел рефакторинг на манер `administrator.static.js`

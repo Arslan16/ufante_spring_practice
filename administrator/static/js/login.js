@@ -3,7 +3,6 @@ async function login() {
     const passwordInput = document.getElementById("passwordInput");
     var login = loginInput.value ?? "";
     var password = passwordInput.value ?? "";
-    console.log(`login=${login} password=${password}`);
     const response = await fetch("/login", {
         method : "POST",
         headers : {

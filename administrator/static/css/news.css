@@ -32,3 +32,8 @@ hr {
     color: black;
     width: 100%;
 }
+
+#editor_notification_label {
+    text-align: center;
+    justify-content: center;
+}

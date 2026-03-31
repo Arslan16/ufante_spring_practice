@@ -1,6 +1,6 @@
 async function modalSaveOnClick(row_id) {
-    const modalBackground = document.getElementsByClassName("modalBackground")[0];
-    const modalWindow = document.getElementsByClassName("modalWindow")[0];
+    const modalBackground = document.querySelector(".modalBackground");
+    const modalWindow = document.querySelector(".modalWindow");
     var dataToSave = {"id": row_id};
     modalWindow.querySelectorAll("label").forEach(label => {
         var labelText = label.childNodes[0].textContent.trim();

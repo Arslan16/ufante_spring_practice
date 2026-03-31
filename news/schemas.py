@@ -13,9 +13,9 @@ class UserContext(BaseModel):
 
 
 class CreateNews(BaseModel):
-    title: str = Field(alias=DICT_TRANSLATIONS["title"])
-    preview: str = Field(alias=DICT_TRANSLATIONS["preview"])
-    text: str = Field(alias=DICT_TRANSLATIONS["text"])
+    title: str = Field(alias=DICT_TRANSLATIONS["title"], min_length=1)
+    preview: str = Field(alias=DICT_TRANSLATIONS["preview"], min_length=1)
+    text: str = Field(alias=DICT_TRANSLATIONS["text"], min_length=1)
 
     class Config:
         populate_by_name = True
@@ -26,9 +26,7 @@ class NewsId(BaseModel):
 
 
 class UpdateNews(BaseModel):
-    id: int = Field(alias=DICT_TRANSLATIONS["id"])
-    user_id: str = Field(alias=DICT_TRANSLATIONS["user_id"])
-    title: str = Field(alias=DICT_TRANSLATIONS["title"])
-    preview: str = Field(alias=DICT_TRANSLATIONS["preview"])
-    text: str = Field(alias=DICT_TRANSLATIONS["text"])
-    dateupd: str = Field(alias=DICT_TRANSLATIONS["dateupd"])
+    id: int
+    title: str = Field(min_length=1)
+    preview: str = Field(min_length=1)
+    text: str = Field(min_length=1)

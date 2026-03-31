@@ -13,6 +13,7 @@ from config import (
 )
 from dependencies import authenticate_user
 from logger import logger
+from schemas import NewsId
 
 
 administrator_rt: APIRouter = APIRouter(dependencies=[Depends(authenticate_user)])
@@ -211,7 +212,16 @@ async def subscribe_post_handler(
             resp = await client.post(f"{NOTIFICATION_SERVICE_URL}/api/subscribe", json=data, cookies=request.cookies)
             if resp.status_code == SUCCESSFUL_CODE:
                 logger.info("Администратор рзрешил уведомления", logger.get_request_info(request))
-                return JSONResponse(resp.json())
+            else:
+                logger.info(
+                    "Ответ от сервиса уведомлений",
+                    {
+                        "json": resp.json(),
+                        "request": logger.get_request_info(request),
+                        "status_code": resp.status_code
+                    }
+                )
+            return JSONResponse(resp.json(), status_code=resp.status_code)
         except Exception as exc:
             logger.exception(exc, logger.get_request_info(request))
     return JSONResponse({"ok": False}, 500)
@@ -255,14 +265,35 @@ async def news_get_handler(
     )
 
 
-@administrator_rt.get("/create_news")
-async def create_news_get_handler(
-    request: Request
+@administrator_rt.post("/news_editor")
+async def news_editor_post_handler(
+    request: Request,
+    data: NewsId
 ):
-    logger.info("Отправлена страница создания новости", logger.get_request_info(request))
+    """
+    Проверяет авторизацию администратора через зависимость authenticate_user
+    Отправляет фрагмент HTML страницы с редактором новости
+
+    Args:
+        request (Request): Текущий HTTP-запрос (FastAPI).
+
+    Returns:
+        - TemplateResponse: фрагмент HTML страницы с редактором новости
+    """
+    context = {"news": {}}
+    if data.id:
+        async with httpx.AsyncClient() as client:
+            try:
+                data = await request.json()
+                resp = await client.post(f"{NEWS_SERVICE_URL}/api/get_news", json=data, cookies=request.cookies)
+                context = resp.json()
+            except Exception as exc:
+                logger.error(exc, logger.get_request_info(request))
+
     return TEMPLATES.TemplateResponse(
         request,
-        "news/single_news_editor.html"
+        "news/single_news_editor.html",
+        context=context
     )
 
 
@@ -270,6 +301,16 @@ async def create_news_get_handler(
 async def create_news_post_handler(
     request: Request
 ):
+    """
+    Проверяет авторизацию администратора через зависимость authenticate_user
+    Отправляет запрос к сервису новостей для создания новости с введенными данными
+
+    Args:
+        request (Request): Текущий HTTP-запрос (FastAPI).
+
+    Returns:
+        JSONResponse: Ответ от сервиса новостей или `{"ok":False}` в случае внутренней ошибки
+    """
     async with httpx.AsyncClient() as client:
         try:
             data = await request.json()
@@ -284,6 +325,16 @@ async def create_news_post_handler(
 async def read_news_post_handler(
     request: Request
 ):
+    """
+    Проверяет авторизацию администратора через зависимость authenticate_user
+    Отправляет фрагмент HTML страницы с модальным окном для чтения новости
+
+    Args:
+        request (Request): Текущий HTTP-запрос (FastAPI).
+
+    Returns:
+        - TemplateResponse: фрагмент HTML страницы с модальным окном для чтения новости
+    """
     async with httpx.AsyncClient() as client:
         try:
             data = await request.json()
@@ -295,6 +346,55 @@ async def read_news_post_handler(
                 "news/news_reader.html",
                 resp_data
             )
+        except Exception as exc:
+            logger.error(exc, logger.get_request_info(request))
+    return JSONResponse({"ok": False}, status_code=500)
+
+
+@administrator_rt.post("/delete_news")
+async def delete_news_post_handler(
+    request: Request
+):
+    """
+    Проверяет авторизацию администратора через зависимость authenticate_user
+    Отправляет запрос к сервису новостей для создания новости с введенными данными
+
+    Args:
+        request (Request): Текущий HTTP-запрос (FastAPI).
+
+    Returns:
+        JSONResponse: Ответ от сервиса новостей или `{"ok":False}` в случае внутренней ошибки
+    """
+    async with httpx.AsyncClient() as client:
+        try:
+            data = await request.json()
+            resp = await client.post(f"{NEWS_SERVICE_URL}/api/delete", json=data, cookies=request.cookies)
+            return JSONResponse(resp.json(), status_code=resp.status_code)
+        except Exception as exc:
+            logger.error(exc, logger.get_request_info(request))
+    return JSONResponse({"ok": False}, status_code=500)
+
+
+@administrator_rt.post("/update_news")
+async def update_news_post_handler(
+    request: Request
+):
+    """
+    Проверяет авторизацию администратора через зависимость authenticate_user
+    Отправляет запрос к сервису новостей для обновления новости с введенными данными
+
+    Args:
+        request (Request): Текущий HTTP-запрос (FastAPI).
+
+    Returns:
+        JSONResponse: Ответ от сервиса новостей или `{"ok":False}` в случае внутренней ошибки
+    """
+    async with httpx.AsyncClient() as client:
+        try:
+            data = await request.json()
+            print(f"update_news_post_handler {data=}")
+            resp = await client.post(f"{NEWS_SERVICE_URL}/api/update", json=data, cookies=request.cookies)
+            return JSONResponse(resp.json(), status_code=resp.status_code)
         except Exception as exc:
             logger.error(exc, logger.get_request_info(request))
     return JSONResponse({"ok": False}, status_code=500)

@@ -1,22 +1,31 @@
 <div class="stage">
     <div class="card">
         <div id="single-news-editor">
-            <h2>Создать новость</h2>
+            <h2>{{ "Редактировать новость" if news else "Создать новость" }}</h2>
+
             <div>
                 <label for="title">Заголовок:</label><br>
-                <input type="text" id="title" name="title" required>
+                <input type="text" id="title" name="title"
+                       value="{{ news.title | default('') }}" required>
             </div>
             <br>
+
             <div>
                 <label for="preview">Абзац предпросмотра:</label><br>
-                <textarea id="preview" name="preview" rows="3" required></textarea>
+                <textarea id="preview" name="preview" rows="3" required>{{ news.preview | default('') }}</textarea>
             </div>
             <br>
+
             <div>
                 <label for="content">Текст:</label><br>
-                <textarea id="content" name="content" rows="10" required></textarea>
+                <textarea id="content" name="content" rows="10" required>{{ news.text | default('') }}</textarea>
             </div>
             <br>
+
+            <div>
+                <label id="editor_notification_label"></label>
+            </div>
+
             <div class="btn_container inline">
                 <button class="btn" id="save_news_btn">Сохранить</button>
             </div>

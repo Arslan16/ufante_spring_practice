@@ -8,3 +8,7 @@ class UserContext(BaseModel):
         admin = "admin"
     id: int
     role: str
+
+
+class NewsId(BaseModel):
+    id: int | None = None

@@ -75,22 +75,26 @@ async def create_news(
         JSONResponse:
             - {"ok": True, "id": int} - в случае успеха  иначе {"ok": False}
     """
+    log_payload: dict[str, Any] = {
+        "request": logger.get_request_info(request),
+        "user_id": user.id,
+        "role": user.role
+    }
+    if user.role != UserContext.UserStatuses.admin.value:
+        logger.error(
+            "Ошибка доступа при создании новости! Пользователь не является администратором!",
+            log_payload
+        )
+        return JSONResponse({"ok": False, "error": "Not Allowed"}, status_code=403)
     news_id: int | None = await manager.create_news(
         user_id=user.id,
         title=data.title,
         preview=data.preview,
         text=data.text
     )
+    log_payload["news_id"] = news_id
     if isinstance(news_id, int):
-        logger.info(
-            "Новость успешно создана!",
-            {
-                "request": logger.get_request_info(request),
-                "user_id": user.id,
-                "role": user.role,
-                "news_id": news_id
-            }
-        )
+        logger.info("Новость успешно создана!", log_payload)
         recipients: list[int] = await users_manager.get_user_ids_by_status(UserContext.UserStatuses.client)
         await send_notification(
             recipients,
@@ -135,3 +139,63 @@ async def get_news_post_handler(
         return JSONResponse({"ok": False, "error": "Not Found"}, status_code=404)
     logger.info("Новость отправлена!", log_payload)
     return JSONResponse({"ok": True, "news": dict(news)}, status_code=200)
+
+
+@api_rt.post("/delete")
+async def delete_post_handler(
+    request: Request,
+    data: NewsId,
+    user: UserContext = Depends(authenticate_user),
+    manager: NewsManager = Depends(get_news_manager)
+):
+    log_payload: dict[str, Any] = {
+        "request": logger.get_request_info(request),
+        "user_id": user.id,
+        "role": user.role,
+        "news_id": data.id
+    }
+    if user.role != UserContext.UserStatuses.admin.value:
+        logger.error(
+            "Ошибка доступа при получении информации о заявке! Пользователь не является администратором!",
+            log_payload
+        )
+        return JSONResponse({"ok": False, "error": "Not Allowed"}, status_code=403)
+
+    result: bool = await manager.delete_news_by_id(data.id)
+    if result is False:
+        logger.error("Новость не удалось удалить!", log_payload)
+        return JSONResponse({"ok": False}, status_code=500)
+    logger.info("Новость удалена!", log_payload)
+    return JSONResponse({"ok": True}, status_code=200)
+
+
+@api_rt.post("/update")
+async def update_post_handler(
+    request: Request,
+    data: UpdateNews,
+    user: UserContext = Depends(authenticate_user),
+    manager: NewsManager = Depends(get_news_manager)
+):
+    log_payload: dict[str, Any] = {
+        "request": logger.get_request_info(request),
+        "user_id": user.id,
+        "role": user.role,
+        "news_id": data.id
+    }
+    if user.role != UserContext.UserStatuses.admin.value:
+        logger.error(
+            "Ошибка доступа при получении информации о заявке! Пользователь не является администратором!",
+            log_payload
+        )
+        return JSONResponse({"ok": False, "error": "Not Allowed"}, status_code=403)
+    result: bool = await manager.update_news_by_id(
+        news_id=data.id,
+        title=data.title,
+        preview=data.preview,
+        text=data.text
+    )
+    if result is False:
+        logger.error("Новость не удалось обновить!", log_payload)
+        return JSONResponse({"ok": False}, status_code=500)
+    logger.info("Новость обновлена!", log_payload)
+    return JSONResponse({"ok": True}, status_code=200)
