@@ -1,3 +1,6 @@
+# VSCode
+.vscode
+
 # Python-generated files
 __pycache__/
 *.py[oc]
@@ -20,3 +23,8 @@ wheels/
 *.key
 *.pkey
 
+# Pytest Files
+
+.hypothesis
+.coverage
+.pytest_cache

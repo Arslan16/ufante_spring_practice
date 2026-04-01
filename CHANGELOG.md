@@ -227,6 +227,7 @@
 7. В `plea.database_utils.plea` в `get_plea_types` и `get_avalaible_statuses` заменил `return scalars()` на `return list(scalars().all())`
 8. В `plea.api` логировал события в каждом `endpoint`
 
+
 ## 30.03.2026 15:50
 
 1. В `plea.dependencies` в `auto_upsert_user` `print` заменил на `logger.exception`
@@ -250,3 +251,10 @@
 7. В `client.dependencies` и `administrator.dependencies` в `authenticate_user` добавил проверку на `role`
 8. В `administrator.templates` и `administrator.static` добавил логику для редактирования и удаления новости (+Рефакторинг)
 9. В `client.static.js.news` провел рефакторинг на манер `administrator.static.js`
+
+
+## 01.04.2026 15:45
+
+1. Начал писать тесты в `authorize.tests`
+2. В `authorize.config` добавил значения по умолчанию для `JWT_SECRET` и `LOGSTASH_PORT`
+3. Создал `Makefile` в корне и `authorize`
