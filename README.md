@@ -62,3 +62,22 @@ NOTIFICATIONS_DB_PORT=5420
 NOTIFICATIONS_APP_HOST=0.0.0.0
 NOTIFICATIONS_APP_PORT=8400
 ```
+
+### Пример launch.json для VSCode для подключения дебагера
+```json
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "PyTest",
+            "type": "debugpy",
+            "request": "attach",
+            "connect": {
+                "host": "localhost",
+                "port": 5678
+            },
+            "justMyCode": false
+        }
+    ]
+}
+```
