@@ -258,3 +258,11 @@
 1. Начал писать тесты в `authorize.tests`
 2. В `authorize.config` добавил значения по умолчанию для `JWT_SECRET` и `LOGSTASH_PORT`
 3. Создал `Makefile` в корне и `authorize`
+
+
+## 02.04.2026 13:01
+
+1. Написал тесты для `administrator` в `tests`
+2. Переписал тесты в `authorize` на использование `test_engine` и фикстуры для приложения `FastAPI` вместо объявления в каждой функции
+3. Создал `Makefile` в `administrator`
+4. В `administrator.config` вернул значения по умолчанию в `os.getenv`

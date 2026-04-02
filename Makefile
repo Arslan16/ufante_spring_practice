@@ -4,6 +4,7 @@
 test-unit:
 	@echo "Запуск unit-тестов authorize..."
 	$(MAKE) -C authorize tests
+	$(MAKE) -C administrator tests
 
 # 5. Очистка временных файлов/артефактов
 clean:

@@ -23,7 +23,7 @@ TEMPLATES: Jinja2Templates = Jinja2Templates(directory=CURRENT_DIR / "templates"
 HOST: str = os.getenv("HOST", "localhost")
 "Хост на котором будет запускаться FastAPI, по умолчанию 'localhost'"
 
-PORT: int = int(os.getenv("PORT"))
+PORT: int = int(os.getenv("PORT", "8300"))
 "Порт на котором будет запускаться FastAPI, по умолчанию 8000"
 
 AUTHORIZE_SERVICE_URL: str = os.getenv("AUTHORIZE_SERVICE_URL")
@@ -50,5 +50,5 @@ RATE_LIMIT: str = "1/1second"
 LOGSTASH_HOST: str = os.getenv("LOGSTASH_HOST")
 "Хост (контейнер) в котором запущен logstash для отправки логов"
 
-LOGSTASH_PORT: int = int(os.getenv("LOGSTASH_PORT"))
+LOGSTASH_PORT: int = int(os.getenv("LOGSTASH_PORT", "5000"))
 "Пор на котором котором запущен logstash для отправки логов"
