@@ -266,3 +266,19 @@
 2. Переписал тесты в `authorize` на использование `test_engine` и фикстуры для приложения `FastAPI` вместо объявления в каждой функции
 3. Создал `Makefile` в `administrator`
 4. В `administrator.config` вернул значения по умолчанию в `os.getenv`
+
+
+## 02.04.2026 15:26
+
+1. Написал тесты для `news` в `tests`
+2. Создал `Makefile` в `news`
+3. В `news.config` вернул значения по умолчанию в `os.getenv`
+4. Написал тесты для `news` в `tests`
+5. Создал `Makefile` в `plea`
+6. В `plea.config` вернул значения по умолчанию в `os.getenv`
+7. Написал тесты для `notifications` в `tests`
+8. Создал `Makefile` в `notifications`
+9. В `notifications.config` вернул значения по умолчанию в `os.getenv`
+10. В `notifications.database_utils.get_subscription_info_by_user_id` заменил `return scalars()` на `return list(scalars().all())`
+11. В `news.database_utils.users` и в `plea.database_utils.users` удалил функции `create_user` и `is_user_exists` т.к. не используются нигде
+12. В `news.database_utils.users` и в `plea.database_utils.users` в `get_user_ids_by_status` в `except` передачу `role` сделал как `role.value` (fix)

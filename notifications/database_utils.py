@@ -1,5 +1,3 @@
-from collections.abc import Sequence
-
 from sqlalchemy import select, exists, insert, delete
 from sqlalchemy.sql import Select, Insert, Delete
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -47,21 +45,23 @@ class SubscriptionManager:
             ).returning(
                 UserSubscriptions.id
             )
-            await self.session.scalar(stmt)
+            result = await self.session.scalar(stmt)
+            return result
         except Exception as exc:
             logger.exception(exc, {"user_id": user_id})
 
     async def get_subscription_info_by_user_id(
         self,
         user_id: int
-    ) -> Sequence[UserSubscriptions]:
+    ) -> list[UserSubscriptions]:
         try:
             stmt: Select = select(
                 UserSubscriptions
             ).where(
                 UserSubscriptions.user_id == user_id
             )
-            return await self.session.scalars(stmt)
+            result = await self.session.scalars(stmt)
+            return list(result.all())
         except Exception as exc:
             logger.exception(exc, {"user_id": user_id})
             return []

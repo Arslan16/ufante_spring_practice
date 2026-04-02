@@ -19,7 +19,7 @@ ASYNC_ENGINE: AsyncEngine = create_async_engine(
 HOST: str = os.getenv("HOST", "localhost")
 "Хост на котором будет запускаться FastAPI, по умолчанию 'localhost'"
 
-PORT: int = int(os.getenv("PORT"))
+PORT: int = int(os.getenv("PORT", "8500"))
 "Порт на котором будет запускаться FastAPI"
 
 FASTAPI_ASYNC_SESSIONMAKER = async_sessionmaker(ASYNC_ENGINE, expire_on_commit=False)
@@ -43,5 +43,5 @@ RATE_LIMIT: str = "1/1second"
 LOGSTASH_HOST: str = os.getenv("LOGSTASH_HOST")
 "Хост (контейнер) в котором запущен logstash для отправки логов"
 
-LOGSTASH_PORT: int = int(os.getenv("LOGSTASH_PORT"))
+LOGSTASH_PORT: int = int(os.getenv("LOGSTASH_PORT", "5000"))
 "Пор на котором котором запущен logstash для отправки логов"

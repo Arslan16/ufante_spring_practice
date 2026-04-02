@@ -34,7 +34,7 @@ async def test_plea_get_handler_success(ac, monkeypatch):
     monkeypatch.setattr(httpx.AsyncClient, "get", mock_get)
 
     resp = await ac.get("/plea")
-    print(f"test_plea_get_handler_success {resp.status_code=} {resp.json()=}")
+
     assert resp.status_code == status.HTTP_200_OK
     # Тут можно проверить, что html содержит ожидаемый контент
 

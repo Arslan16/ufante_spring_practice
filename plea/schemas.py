@@ -1,5 +1,5 @@
 from enum import Enum
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ConfigDict
 
 from models import DICT_TRANSLATIONS
 
@@ -13,12 +13,11 @@ class UserContext(BaseModel):
 
 
 class CreatePlea(BaseModel):
+    model_config = ConfigDict(populate_by_name=True)
+
     text: str = Field(alias=DICT_TRANSLATIONS["text"])
     type: str = Field(alias=DICT_TRANSLATIONS["plea_type"])
     adress: str = Field(alias=DICT_TRANSLATIONS["adress"])
-
-    class Config:
-        populate_by_name = True
 
 
 class PleaId(BaseModel):
@@ -26,6 +25,8 @@ class PleaId(BaseModel):
 
 
 class UpdatePlea(BaseModel):
+    model_config = ConfigDict(populate_by_name=True)
+
     id: int = Field(alias=DICT_TRANSLATIONS["id"])
     user_id: str = Field(alias=DICT_TRANSLATIONS["user_id"])
     plea_type: str = Field(alias=DICT_TRANSLATIONS["plea_type"])

@@ -46,5 +46,5 @@ SUCCESSFUL_CODE: int = 200
 LOGSTASH_HOST: str = os.getenv("LOGSTASH_HOST")
 "Хост (контейнер) в котором запущен logstash для отправки логов"
 
-LOGSTASH_PORT: int = int(os.getenv("LOGSTASH_PORT"))
+LOGSTASH_PORT: int = int(os.getenv("LOGSTASH_PORT", "5000"))
 "Пор на котором котором запущен logstash для отправки логов"
