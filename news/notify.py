@@ -36,6 +36,15 @@ async def _send_notification(
             },
             cookies=cookies
         )
+        logger.info(
+            "Запрос на отправку уведомления отправлен!",
+            {
+                "status_code": response.status_code,
+                "title": title,
+                "count": len(recipients),
+                "full_url": f"{NOTIFICATION_SERVICE_URL}/api/notify"
+            }
+        )
         return response
 
 

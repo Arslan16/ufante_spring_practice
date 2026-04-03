@@ -197,6 +197,7 @@ services:
       - authorize_app
       - logstash
     environment:
+      RATE_LIMIT: 1/1second
       HOST: ${CLIENT_HOST}
       PORT: ${CLIENT_PORT}
       AUTHORIZE_SERVICE_URL: http://authorize_app:${AUTHORIZE_APP_PORT}

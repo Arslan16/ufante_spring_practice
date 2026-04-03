@@ -28,8 +28,6 @@ async def authenticate_user(request: Request) -> UserContext:
 
         if data.get("ok", False) is True:
             if "id" in data and "role" in data:
-                if data["role"] != UserContext.UserStatuses.client.value:
-                    raise HTTPException(status_code=403, detail="Not Allowed")
                 return UserContext(id=data['id'], role=data['role'])
         else:
             raise HTTPException(status_code=502, detail="Malformed response from auth service")

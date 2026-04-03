@@ -41,13 +41,13 @@ SUCCESSFUL_CODE: int = 200
 limiter: Limiter = Limiter(key_func=get_remote_address)
 """Ограничитель запросов для FastAPI для предотварщения спама и флуда"""
 
-RATE_LIMIT: str = "1/1second"
+RATE_LIMIT: str = os.getenv("RATE_LIMIT", "1/1second")
 "Допустимая частота запросов к сервисам"
 
 LOGSTASH_HOST: str = os.getenv("LOGSTASH_HOST")
 "Хост (контейнер) в котором запущен logstash для отправки логов"
 
-LOGSTASH_PORT: int = int(os.getenv("LOGSTASH_PORT"))
+LOGSTASH_PORT: int = int(os.getenv("LOGSTASH_PORT", "5000"))
 "Пор на котором котором запущен logstash для отправки логов"
 
 NEWS_SERVICE_URL: str = os.getenv("NEWS_SERVICE_URL")

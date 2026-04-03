@@ -340,7 +340,6 @@ async def read_news_post_handler(
             data = await request.json()
             resp = await client.post(f"{NEWS_SERVICE_URL}/api/get_news", json=data, cookies=request.cookies)
             resp_data = resp.json()
-            logger._logger.debug(f" {logger.service_name} read_news_post_handler {resp_data=}")
             return TEMPLATES.TemplateResponse(
                 request,
                 "news/news_reader.html",
@@ -392,7 +391,6 @@ async def update_news_post_handler(
     async with httpx.AsyncClient() as client:
         try:
             data = await request.json()
-            print(f"update_news_post_handler {data=}")
             resp = await client.post(f"{NEWS_SERVICE_URL}/api/update", json=data, cookies=request.cookies)
             return JSONResponse(resp.json(), status_code=resp.status_code)
         except Exception as exc:

@@ -4,6 +4,7 @@ from hypothesis import given, settings
 from httpx import ASGITransport, AsyncClient
 
 from main import app
+from database_utils import UsersManager
 from dependencies import async_session_generator
 from models import Table
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -49,6 +50,19 @@ async def test_auth_failed(ac, login, password):
 @pytest.mark.asyncio
 @given(login=login_factory, password=password_factory())
 @settings(**my_hypothesis_settings)
+async def test_auth_success(ac, session, login, password):
+    payload = {"login": login, "password": password}
+    manager = UsersManager(session)
+    await manager.create_user(login, password)
+    await session.commit()
+    login_response = await ac.post("/login", json=payload, cookies=None)
+    assert login_response.status_code == status.HTTP_200_OK
+    assert login_response.cookies["access_token"] is not None
+
+
+@pytest.mark.asyncio
+@given(login=login_factory, password=password_factory())
+@settings(**my_hypothesis_settings)
 async def test_register_random(ac, login, password):
     payload = {"login": login, "password": password}
     check_response = await ac.post("/check", json=payload, cookies=httpx.Cookies({"access_token": "pass"}))
@@ -61,10 +75,8 @@ async def test_register_random(ac, login, password):
 async def test_register_duplicate(ac):
     payload = {"login": "fixed_user", "password": "12345678"}
     resp = await ac.post("/register", json=payload)
-    print(f"{resp.json()=} {resp.status_code=}")
     assert resp.status_code == status.HTTP_200_OK
     resp2 = await ac.post("/register", json=payload)
-    print(f"{resp2.json()=} {resp2.status_code=}")
     assert resp2.status_code == status.HTTP_400_BAD_REQUEST
     resp3 = await ac.post("/login", json=payload)
     assert resp3.status_code == status.HTTP_200_OK

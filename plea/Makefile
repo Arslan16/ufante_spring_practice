@@ -7,14 +7,13 @@ DB_NAME = plea_test_db
 DB_USER = postgres
 DB_PASSWORD = postgres
 
-# 1. Поднять тестовую базу и запустить тесты
-# Запуск из директории, в которой находится этот Makefile
+
 tests: test-db
 	@echo "Запускаем unit-тесты plea..."
 	DATABASE_URL=postgresql+asyncpg://postgres:postgres@localhost:5444/plea_test_db \
 	PYTHONPATH=. pytest -v -s --cov=. --cov-report=term-missing ./tests
 
-# 2. Поднять тестовую Postgres
+
 test-db:
 	@echo "Поднимаем тестовую Postgres для plea..."
 	-docker stop $(POSTGRES_CONTAINER) || true
@@ -32,7 +31,6 @@ test-db:
 	done
 
 
-# 3. Очистка
 clean-db:
 	docker stop $(POSTGRES_CONTAINER) || true
 	docker rm $(POSTGRES_CONTAINER) || true

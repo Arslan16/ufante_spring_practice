@@ -45,6 +45,7 @@ async def session():
             )
         )
         await session.commit()
+        avalaible_statuses.clear()
         avalaible_statuses.append(manager.DEFAULT_PLEA_STATUS)
         avalaible_statuses.append(new_plea_status)
 

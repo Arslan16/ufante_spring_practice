@@ -109,7 +109,14 @@ async def notify_post_handler(
         "body": data.body,
         "url": data.url
     }
-
+    logger.info(
+        "Запрос на отправку уведомления принят!",
+        {
+            "request": request_info,
+            "count": len(data.recipients),
+            "title": data.title
+        }
+    )
     # Лимит одновременных уведомлений
     sem = asyncio.Semaphore(10)
 

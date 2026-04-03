@@ -1,4 +1,4 @@
-async function modalSaveOnClick(row_id) {
+export async function modalSaveOnClick(row_id) {
     const modalBackground = document.querySelector(".modalBackground");
     const modalWindow = document.querySelector(".modalWindow");
     var dataToSave = {"id": row_id};

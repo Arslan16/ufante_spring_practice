@@ -7,14 +7,13 @@ DB_NAME = ufanet_test_db
 DB_USER = postgres
 DB_PASSWORD = postgres
 
-# 1. Поднять тестовую базу и запустить тесты
-# Запуск из директории, в которой находится этот Makefile
+
 tests: test-db
 	@echo "Запускаем unit-тесты authorize..."
 	DATABASE_URL=postgresql+asyncpg://postgres:postgres@localhost:5433/ufanet_test_db \
 	PYTHONPATH=. pytest -v -s --cov=. --cov-report=term-missing ./tests
 
-# 2. Поднять тестовую Postgres
+
 test-db:
 	@echo "Поднимаем тестовую Postgres для authorize..."
 	-docker stop $(POSTGRES_CONTAINER) || true
@@ -30,9 +29,3 @@ test-db:
 	&& until docker exec $(POSTGRES_CONTAINER) pg_isready -U $(DB_USER); do \
 		echo "Ждем PostgreSQL..."; sleep 1; \
 	done
-
-
-# 3. Очистка
-clean-db:
-	docker stop $(POSTGRES_CONTAINER) || true
-	docker rm $(POSTGRES_CONTAINER) || true

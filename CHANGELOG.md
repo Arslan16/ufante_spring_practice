@@ -1,4 +1,10 @@
-## 16.03.2026 14:29
+## 1.1.0 / 16.03.2026 14:290
+
+####  Added
+
+#### Changed
+
+#### Fixed
 
 1. Создал структуру файлов и папок
 2. В каждую папку добавил `main.py` (Чтобы в репозитории создались папки)
@@ -282,3 +288,19 @@
 10. В `notifications.database_utils.get_subscription_info_by_user_id` заменил `return scalars()` на `return list(scalars().all())`
 11. В `news.database_utils.users` и в `plea.database_utils.users` удалил функции `create_user` и `is_user_exists` т.к. не используются нигде
 12. В `news.database_utils.users` и в `plea.database_utils.users` в `get_user_ids_by_status` в `except` передачу `role` сделал как `role.value` (fix)
+
+
+## 03.04.2026 14:21
+
+### Added
+
+1. `client.tests` - тесты на модуль клиента
+2. `client.Makefile`
+3. В `administrator.tests.test_auth` добавил тестирование `endpoints` `/vapid_key` `/subscribe` `/news` `/news_editor`  `/create_news` `/update_news` `/delete_news` 
+4. В `authorize.tests.test_api` добавил тестирование сценария успешного логина
+5. В `plea.notify` в `_send_notification` добавил логирование события - запрос отправлен в сервис уведомлений
+
+### Fixed
+1. В `client.handlers.auth_client_handlers` `plea_fields_post_handler` в except добавил `plea_type_name=""`
+
+# Практика Окончена!

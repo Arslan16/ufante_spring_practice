@@ -25,7 +25,7 @@ async def error_page_get_handler(request: Request):
     Returns:
         TemplateResponse: HTML-страница с пнадписью непредвиденная ошибка
     """
-    logger.info("Отправлена страница ошибки", {logger.get_request_info(request)})
+    logger.info("Отправлена страница ошибки", logger.get_request_info(request))
     return TEMPLATES.TemplateResponse(request, "error.html")
 
 
@@ -42,7 +42,7 @@ async def register_get_handler(
     Returns:
         TemplateResponse: HTML-страница с полями ввода логина и пароля, для регистрации
     """
-    logger.info("Отправлена страница регистрации", {logger.get_request_info(request)})
+    logger.info("Отправлена страница регистрации", logger.get_request_info(request))
     return TEMPLATES.TemplateResponse(request, "registration.html")
 
 
@@ -68,7 +68,7 @@ async def register_post_handler(
                 f"{AUTHORIZE_SERVICE_URL}/api/register",
                 headers={"Content-Type": "application/json"},
                 cookies=request.cookies,
-                json=data.model_dump_json()
+                json=data.model_dump()
             )
         except httpx.RequestError as exc:
             raise HTTPException(status_code=503, detail="Authorization service unavailable") from exc

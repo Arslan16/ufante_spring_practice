@@ -145,6 +145,8 @@ async def plea_fields_post_handler(
         except Exception as exc:
             logger.exception(exc, logger.get_request_info(request))
             type_fields = []
+            plea_type_name = ""
+
     return TEMPLATES.TemplateResponse(
         request,
         "plea/fillingout.html",
